@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10大名家女娲蒸馏 × 20学科本质智囊团</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+  :root {
+    --background: #f5f6f1; --card: #ffffff; --border: #dce2d8; --card-border: #e5eae2;
+    --foreground: #152b23; --muted-foreground: #5b6e64;
+    --primary: #194c3f; --primary-foreground: #f4f9f5;
+    --success: #1b7a4e; --warning: #b36b00; --error: #c03535;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: #0d1613; --card: #14211d; --border: #253932; --card-border: #1e3029;
+      --foreground: #e7f0ec; --muted-foreground: #93a89e;
+      --primary: #48c78e; --primary-foreground: #082016;
+      --success: #48c78e; --warning: #f0b44c; --error: #f26d6d;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+</style>
+  <style>
+    .soft-primary { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+    .soft-success { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+    .soft-warning { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+    .soft-error { background: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error); }
+    .tab-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .chip-active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold soft-primary">女娲五层认知蒸馏标准</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold soft-success">10 位名家正反制衡</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold soft-warning">20 学科本质 × 60 部典籍</span>
+          </div>
+          <h1 class="text-xl md:text-2xl font-bold tracking-tight">人生决策智囊团 · 取长补短操作系统</h1>
+          <p class="text-xs md:text-sm text-[var(--muted-foreground)]">
+            “学科是理解世界的工具，而智慧是将它们融会贯通的能力——用芒格与段永平的底线管住孙宇晨的锋芒，用纳瓦尔的杠杆打开张雪峰的上限。”
+          </p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap gap-2 pt-2 border-t border-[var(--card-border)]" aria-label="视图切换">
+        <button data-tab="router" class="tab-btn tab-active px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs md:text-sm font-medium transition">
+          1. 人生难题圆桌推演器
+        </button>
+        <button data-tab="mentors" class="tab-btn px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs md:text-sm font-medium transition">
+          2. 10 大名家蒸馏与盲区制衡
+        </button>
+        <button data-tab="disciplines" class="tab-btn px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs md:text-sm font-medium transition">
+          3. 20 学科本质 & 60 部经典文献
+        </button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: DECISION ROUTER -->
+    <section id="panel-router" class="space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+        <div>
+          <h2 class="text-base md:text-lg font-bold">遇到具体人生困惑？点选场景一键召集「正反制衡圆桌会」</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">自动匹配：主攻破局名家（取其锐度）× 盲区兜底名家（防其翻车）× 3 门正交学科底层定律</p>
+        </div>
+
+        <div id="scenario-btns" class="grid grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+        <div id="scenario-output" class="p-4 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 10 MENTORS -->
+    <section id="panel-mentors" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base md:text-lg font-bold">10 位名家认知操作系统（含真实败绩与互斥搭档）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">拒绝语录崇拜：看清每位大佬的看家招式，更要看清他在哪里栽过跟头</p>
+          </div>
+          <div id="mentor-filters" class="flex flex-wrap gap-1.5 text-xs"></div>
+        </div>
+
+        <div id="mentors-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 20 DISCIPLINES -->
+    <section id="panel-disciplines" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-base md:text-lg font-bold">一图看透 20 个学科的本质 & 60 部传世文献</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">01 哲学 — 20 艺术学：理解学科本质，便是拥有 20 把拆解世界的手术刀</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="disc-search" type="search" placeholder="搜学科 / 定律 / 书名..." class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs w-48 focus:outline-none" />
+          </div>
+        </div>
+
+        <div id="disc-filters" class="flex flex-wrap gap-1.5 text-xs"></div>
+        <div id="disc-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const scenarios = [
+        {
+          id: 'sc1',
+          title: '🚀 0→1 破圈搞钱与求职跳级',
+          desc: '起点低、没家底，如何打破学历筛子拿到超额筹码',
+          redefine: '这不是“努力加班”的问题，而是「如何用无需许可的代码/作品集建立高可见度信号，同时严守信用红线」的杠杆问题。',
+          offense: [
+            { who: '孙宇晨（去毒提纯版）', move: '注意力ROI与快速复制：不闷头当隐形好学生，看到已验证模式24小时内复刻出自己的可交互作品集推到决策者眼前。' },
+            { who: '纳瓦尔 Naval', move: '无许可杠杆：把日常重复劳动写成脚本与公开方法论（代码+媒体），边际复制成本为零。' },
+            { who: '张雪峰', move: '产业带套利：优先卡位大湾区硬科技/半导体/AI核心产业带的正规大平台，借电梯上升。' }
+          ],
+          defense: [
+            { who: '段永平', guard: 'Stop Doing List 紧箍咒：绝不伪造无法自圆其说的数据、绝不碰灰产与法律擦边球——孙宇晨的技术圈口碑崩塌就是警钟。' },
+            { who: '查理·芒格', guard: '配得上信任：注意力只能帮你敲开门，进门后靠 100% 靠谱交付织就长期信任网。' }
+          ],
+          lenses: [
+            { code: '06 经济学', law: '阿克洛夫《柠檬市场》信号理论：一页可在线交互的工程作品集，是低成本击穿简历信息不对称的硬信号。' },
+            { code: '04 社会学', law: '格兰诺维特《弱连接的力量》：跨圈层新机会 80% 来自开源社区、行业弱连接而非熟人小圈子。' },
+            { code: '11 法学', law: '《劳动合同法》契约举证：口头画饼归零，一切涨薪、转正与免试用期条款以盖章书面为准。' }
+          ]
+        },
+        {
+          id: 'sc2',
+          title: '🏢 大公司生存与跨部门博弈',
+          desc: '进入几千人制造/科技企业，怎么快速立威且不被当苦力',
+          redefine: '这不是“人情世故圆滑度”的问题，而是「看清组织激励流向 + 掌握稀缺非正式效率节点」的系统问题。',
+          offense: [
+            { who: '查理·芒格', move: '先画激励流向：遇到讲不通的流程或阻力，先查谁按什么拿绩效、谁担风险，顺着激励改规则而非空讲道理。' },
+            { who: '张一鸣', move: 'Context not Control & 防过拟合：主动拉通全局业务视角，用通用建模力解决跨模块痛点，拒绝沦为单一螺丝钉。' }
+          ],
+          defense: [
+            { who: '保罗·格雷厄姆', guard: '创客日程表保护：别让零碎无效会议和向上管理PPT撕碎你整块写脚本、建系统的专注时间。' },
+            { who: '理查德·费曼', guard: '反货物崇拜：警惕形式漂亮但无实际转化率提升的假流程，用真实 Before/After 耗时证据说话。' }
+          ],
+          lenses: [
+            { code: '10 政治学', law: '杰弗里·费佛《权力》：谁能搞定团队最头疼的数据/协同瓶颈，谁就拥有超越职级的非正式话语权。' },
+            { code: '13 人类学', law: '格尔茨《文化的解释》田野观察法：入职前30天先当谦逊观察者摸清部落行话与历史成因，再动手改造。' },
+            { code: '15 管理学', law: '安迪·格鲁夫《高产出管理》：盯准漏斗最窄的那道工序下刀，管理杠杆率最高。' }
+          ]
+        },
+        {
+          id: 'sc3',
+          title: '💰 大额消费、买车买房与投资',
+          desc: '手里刚攒下几万块，面对机车、滑雪、理财或买房怎么选',
+          redefine: '这不是“抠门还是潇洒”的问题，而是「非遍历性破产保护 vs 年龄窗口记忆股息」的仓位配置问题。',
+          offense: [
+            { who: '巴菲特', move: '内部计分卡 & 20孔打卡票：砍掉一切为了给村里或别人看的面子消费；别拿具有复利潜力的现金本金去换持续折旧的负债（铭记 Dexter Shoe 惨案）。' },
+            { who: '保罗·格雷厄姆', move: '拉面盈利底气：只要月刚性支出极低且无有息负债，你就永远拥有炒掉烂工作的自由。' }
+          ],
+          defense: [
+            { who: '纳西姆·塔勒布', guard: '杠铃策略（85/15）：85% 锁在零破产风险的现金安全垫与宽基资产里，严禁消费贷买车或早背沉重房贷；15% 追求高赔率探索。' },
+            { who: '段永平', guard: '无有息贷款铁律 + 不做空不加杠杆：不懂的标的绝不因为 FOMO 下注（铭记做空百度亏近2亿美元教训）。' }
+          ],
+          lenses: [
+            { code: '08 数学', law: '索普《击败庄家》凯利公式：哪怕赢面再大，单次下注超限一旦遇黑天鹅就会归零出局。' },
+            { code: '06 经济学', law: '摩根·豪泽尔《金钱心理学》：金钱买到的最高奢侈品是每天早上醒来对时间的自主掌控权。' },
+            { code: '17 工程学', law: '佩特罗斯基《设计原本》安全裕度：算出来过渡期要花 5,000，账户必须留 10,000 冗余系数。' }
+          ]
+        },
+        {
+          id: 'sc4',
+          title: '🎙️ 面对强者紧张与高难度沟通',
+          desc: '多人汇报、高管面试心率飙升语速变快，或遭遇隐形道德绑架',
+          redefine: '这不是“口才不好”的问题，而是「杏仁核应激抢占前额叶 + 对话频道错位」的认知控制问题。',
+          offense: [
+            { who: '理查德·费曼', move: '具象化演示锚点：像挑战者号听证会用一杯冰水演示O型环一样，永远带一页清晰图表/Demo把众人视线从你的脸引向屏幕。' },
+            { who: '张一鸣', move: '失误四步闭环：哪怕某次说快了，执行 Realize → Correct → Learn（妙记逐字稿复盘）→ Forgive（立刻原谅自己零内耗）。' }
+          ],
+          defense: [
+            { who: '查理·芒格', guard: '讲不出反方论点就坦然进“太难”筐：被问住时停顿 2 秒实话实说“这块数据我需核实后再给您”，诚实远比硬编加分。' }
+          ],
+          lenses: [
+            { code: '02 心理学', law: '卡尼曼《思考，快与慢》+ 史密斯《强势》：强制 2 秒呼吸停顿切回系统 2；对操控者用“坏唱片法”平静重复底线不解释。' },
+            { code: '15 管理学', law: '杜希格《超级沟通者》：开口前3秒判断对方在要方案（务实）、要倾听（情感）还是要面子（社交），先匹配再引导。' },
+            { code: '14 教育学', law: '艾利克森《刻意练习》：把3个核心案例录下来掐表练成90秒肌肉记忆，用结构化熟练度消除临场不确定感。' }
+          ]
+        },
+        {
+          id: 'sc5',
+          title: '❤️ 人生伴侣筛选与原生家庭边界',
+          desc: '如何在成长期选对同路人，以及处理农村老家亲戚人情与父母养老',
+          redefine: '这不是“孝顺与否或浪不浪漫”的问题，而是「长期复利合伙人筛选 + 家庭课题分离与尾部医疗风险封顶」的问题。',
+          offense: [
+            { who: '巴菲特', move: '人生最重要的一笔投资是跟谁结婚：选情绪稳定、认可你成长斜率、用内部计分卡过日子的并肩者。' },
+            { who: '张一鸣', move: '伴侣满意解投影：不找完美幻想偶像，在健身、徒步、创作等真实高纯度场域寻找延迟满足量级同频的人。' }
+          ],
+          defense: [
+            { who: '纳西姆·塔勒布', guard: '千元保险封顶家庭黑天鹅：用城乡医保+百万医疗险+意外险锁死父母大病返贫风险；对亲戚借钱、回村盖面子房执行 Via Negativa 坚决剔除。' },
+            { who: '纳瓦尔 Naval', guard: '单阶段不并发过多义务：未遇到能一起玩长线游戏的人之前，高质量独处远胜于凑合背负沉重彩礼债。' }
+          ],
+          lenses: [
+            { code: '02 心理学', law: '阿德勒《被讨厌的勇气》课题分离：情感上给父母温暖陪伴，但财务支配与婚恋节奏属于你自己的课题，温和守界。' },
+            { code: '04 社会学', law: '费孝通《乡土中国》差序格局：理解熟人社会的攀比惯性，通过“适当藏富降预期”保护核心本金。' },
+            { code: '13 人类学', law: '邓巴数定律 & 莫斯《礼物》：最核心亲密圈仅 5 人，把情感与金钱集中投给真正双向滋养的人。' }
+          ]
+        },
+        {
+          id: 'sc6',
+          title: '🔋 身体精力、焦虑倦怠与热爱平衡',
+          desc: '既想拼命进化怕落后，又担心身体吃不消或生活枯燥没劲',
+          redefine: '这不是“意志力够不够强”的问题，而是「人体热力学负熵输入 vs 欲望合同并发过载」的稳态工程问题。',
+          offense: [
+            { who: '纳瓦尔 Naval', move: '卸载并发欲望合同：把当前所有焦虑写下来，只留 1 个本季核心主攻目标，其余全部挂起，内心瞬间清净。' },
+            { who: '保罗·格雷厄姆', move: '做像玩一样的创造：把周末徒步、穿搭、写小工具当作主动心流恢复，而非被动刷短视频耗电。' }
+          ],
+          defense: [
+            { who: '张雪峰（41岁生命警钟）', guard: '最痛切的反面教材：赚到8亿营收却在41岁停摆——任何让你长期睡眠不足、胸闷透支的钱，统统不值得赚！' },
+            { who: '塔勒布', guard: '林迪健康法：力量训练、山野徒步、干净饮食、充足睡眠是经过千年检验的反脆弱底座。' }
+          ],
+          lenses: [
+            { code: '18 医学', law: '阿提亚《超越百岁》& 沃克《我们为什么要睡觉》：针对既往结核康复史与偏瘦BMI，睡眠≥7.5h + 肌肉与心肺储备是一号工程。' },
+            { code: '07 物理学', law: '薛定谔《生命是什么》负熵原理：规律运动、整洁房间与每周15分钟复盘，是给生命系统持续注入负熵。' },
+            { code: '19 建筑学', law: '亚历山大《建筑模式语言》：花小钱优化床铺遮光降噪与护腰工学椅，用物理微环境自动养护身心。' }
+          ]
+        }
+      ];
+
+      const mentors = [
+        {
+          num: '01', camp: '守正复利', name: '沃伦·巴菲特', tag: '内部计分卡 · 20孔打卡票',
+          quote: '“人们行事最大的区别，在于他们用的是内部计分卡还是外部计分卡。”',
+          models: ['内部计分卡（删掉他人眼光与面子消费）', '一生20孔打卡票（极度克制出手次数，看准下重注）', '护城河与能力圈边界'],
+          caseText: '【败绩警钟 · 1993 Dexter Shoe】误判低价进口鞋冲击下的制造护城河，更致命的是用 25,203 股伯克希尔 A 类股换股支付，最终代价膨胀至数百亿美元。铁律：绝不拿高复利核心筹码去换无壁垒消耗品。',
+          blind: '对无本金青年 0→1 破圈缺乏直接抓手 → 需配【纳瓦尔/孙宇晨】补早期无许可杠杆与可见度。'
+        },
+        {
+          num: '02', camp: '守正复利', name: '查理·芒格', tag: '逆向排雷 · 激励透视 · 格栅',
+          quote: '“告诉我我会死在哪里，我就永远不去那里；该想激励的力量时，永远别想别的。”',
+          models: ['逆向思考（先列悲惨破产清单并彻底避开）', '激励超级力量（先画谁因什么拿钱和升迁）', '多元学科格栅与 Lollapalooza 叠加效应', '三筐分类法（行 / 不行 / 太难）'],
+          caseText: '【双面败绩】1977 Belridge Oil 嫌筹钱麻烦拒接第二批低价股错失十多亿美元（未做之错）；97岁高龄动用保证金杠杆买阿里公开认错；Munger Hall 无窗宿舍跨界过度自信流产。',
+          blind: '只会排除会导致过度保守错失新事物 → 需配【保罗·格雷厄姆】一周MVP低成本动手试错。'
+        },
+        {
+          num: '03', camp: '守正复利', name: '段永平', tag: '本分 · 平常心 · 不为清单',
+          quote: '“多数人不是判断不了对错，而是明知是错的还要去做，因为有短期诱惑。所以 Stop Doing List 更重要。”',
+          models: ['做对的事情（方向），再把事情做对（执行）', 'Stop Doing List（无有息贷款、不赚不本分的快钱）', '十年称重机视角'],
+          caseText: '【正反案例】2001年劝丁磊聚焦网游并倾囊重仓濒危网易获百倍回报；反面是自述因顺风飘飘然跑去“做空百度”，被夹空惨亏 1.5–2 亿美元，自此严禁做空与融资博弈。',
+          blind: '低起点者易把“不做错事”误当成“不敢出牌” → 需配【张一鸣】在活跃竞争中保持逃逸速度。'
+        },
+        {
+          num: '04', camp: '破局杠杆', name: '孙宇晨（去毒受控版）', tag: '注意力ROI · 快速复制破圈',
+          quote: '“先发优势往往是假的，24小时快速复制已验证模式并放大可见度才是真的。”',
+          models: ['注意力套利（好作品必须推到舞台中央算注意力ROI）', '快速复制+微创新（不必从零造轮子，复刻最优解）', '身份杠杆堆叠与坐标系重定义'],
+          caseText: '【严厉红线警钟】456万拍巴菲特午餐赚足全球头条，但因游走合规灰区遭 SEC 起诉洗售最终千万美元和解，且被 Vitalik 点破“骗子气质致顶级技术人才拒入”。',
+          blind: '注意力绝不等于长期信任！只取其“破除羞耻感、极速行动展示”，必须由【段永平不为清单 + 法学红线】一票否决任何造假越界！'
+        },
+        {
+          num: '05', camp: '破局杠杆', name: '纳瓦尔 Naval', tag: '无许可杠杆 · 特定知识 · 减欲',
+          quote: '“代码和媒体是不需要任何人许可的杠杆；每一个欲望都是你跟不快乐签的一份合同。”',
+          models: ['代码与媒体无许可杠杆（零边际成本复制）', '特定知识（别人觉得苦、你做起来像玩一样的交叉天赋）', '单欲望法则（同一时期只留一个核心主攻欲望）', '概念重定义术'],
+          caseText: '【实战映射】从移民家庭起步，1999年 Epinions 遭背刺后不再纠缠个案，转向重构 AngelList 平台系统与长线思想杠杆。',
+          blind: '身处硅谷顶级网络，易低估普通应届生初期现金流压力 → 生存期须先用【张雪峰+格雷厄姆】稳住饭碗。'
+        },
+        {
+          num: '06', camp: '风控反脆弱', name: '纳西姆·塔勒布', tag: '非遍历性 · 85/15杠铃 · 减法',
+          quote: '“你只有一条命，破产一次游戏就永久结束——永远别拿生存底线去赌集合平均期望。”',
+          models: ['非遍历性零破产铁律（绝不 All-in）', '85%极度安全 + 15%极高赔率杠铃策略', 'Skin in the Game（听建议先查对方错了承担什么后果）', '林迪效应与 Via Negativa（减法优先）'],
+          caseText: '【实战案例】黎巴嫩内战成长看透黑天鹅，1987黑色星期一与2020年3月尾部对冲斩获巨额非线性回报；生活上只信奉经千年检验的睡眠、硬拉与饮食。',
+          blind: '在日常常规执行（平均斯坦）中若处处盯黑天鹅会过度紧绷 → 日常业务迭代交由【张一鸣】数据飞轮处理。'
+        },
+        {
+          num: '07', camp: '系统进化', name: '张一鸣', tag: '高维投影 · 延迟满足 · 防过拟合',
+          quote: '“平庸有重力，需要逃逸速度；很多复杂问题是更高维度简单问题的投影。”',
+          models: ['表象问题向高维底层投影', '延迟满足作为认知边界（不靠冲动喊 All-in 偷懒）', '人才防“过拟合”（同理心地基 + 工具逻辑 + 泛化力）', 'Realize → Correct → Learn → Forgive 零内耗闭环'],
+          caseText: '【实战案例】先用小产品验证算法分发再押注头条与 TikTok 全球化；全员透明 OKR 传递 Context 消除向上管理厚 PPT。',
+          blind: '“逃逸平庸”极易滑向无休止的自我高压剥削 → 必须用【医学稳态底线 + 巴菲特内部计分卡】定时刹车。'
+        },
+        {
+          num: '08', camp: '创客实验', name: '保罗·格雷厄姆', tag: '拉面盈利 · 写作即思考 · 品味',
+          quote: '“写作不是把想好的东西记下来，写作本身就是思考；拉面盈利彻底改变你的谈判地位。”',
+          models: ['拉面盈利（低刚性支出=随时拒绝烂事的自由）', 'Writing = Thinking（写不清楚就是没想清楚）', '迭代发现（先花一周做出能跑的原型给真人用）', '创客日程表 & Keep Identity Small'],
+          caseText: '【实战案例】Viaweb 早期给画廊做网站失败后在实战反馈中转向在线商店；30年持续写长文锤炼品味与超线性影响力。',
+          blind: '硅谷极客视角对传统大型制造业科层规则不敏感 → 在大企业内部须叠加【芒格激励分析 + 政治学】。'
+        },
+        {
+          num: '09', camp: '求真第一性', name: '理查德·费曼', tag: '反自欺 · 六年级白话 · 手算量级',
+          quote: '“第一条原则是你绝不能欺骗自己——而你恰恰是最容易被自己骗的人。”',
+          models: ['命名 ≠ 理解（脱掉全部黑话讲给外行听）', '反货物崇拜（砍掉没有实测效果的竹子假机场）', '具象化演示与亲手重算量级'],
+          caseText: '【实战案例】1986 挑战者号调查委员会上，用一杯冰水和C型钳10秒直观击穿 NASA 数百页官僚免责报告。',
+          blind: '对世俗面子与权力场极度不耐烦，直球戳穿易在职场树敌 → 表达外壳须配【管理学《超级沟通者》频道匹配】。'
+        },
+        {
+          num: '10', camp: '底线现实', name: '张雪峰', tag: '社会筛子论 · 产业带与中位数',
+          quote: '“没矿家庭的孩子第一步先看就业中位数和现金流下限，先上牌桌再谈理想。”',
+          models: ['家庭背景分流（无托底家庭先保稳健正现金流与大平台背书）', '社会筛子论与地域产业带套利', '查普通人5年中位数而非幸存者神话'],
+          caseText: '【正反双重镜像】2007北漂住六郎庄月薪2500逆袭至年营收8亿并布局硬科技创投；但41岁早逝留下最沉痛警示：“嘴上说身体是本钱，身体却最诚实。”',
+          blind: '过度求稳易低估 AI 时代个体代码杠杆；且拼命模式伤身 → 用【纳瓦尔】打开上限，用【18医学】守住生命红线！'
+        }
+      ];
+
+      const disciplines = [
+        { code: '01', group: '心智与人文', name: '哲学', essence: '认识你自己', law: '斯多葛控制二分法：只对100%可控的准备与边界负责，把对出身和他人评价的焦虑清零。', books: ['马可·奥勒留《沉思录》', '塞涅卡《道德书简》', '弗兰克尔《活出意义来》'], use: '身份迷茫、价值内耗、被外界评价裹挟时' },
+        { code: '02', group: '心智与人文', name: '心理学', essence: '理解行为与心智', law: '双系统理论与阿德勒课题分离：2秒停顿从杏仁核切回理性系统2；谁承担后果就是谁的课题。', books: ['卡尼曼《思考，快与慢》', '芒格《人类误判心理学》', '岸见一郎《被讨厌的勇气》'], use: '高压汇报紧张、伴侣冲突、原生家庭愧疚感' },
+        { code: '03', group: '数理与逻辑', name: '逻辑学', essence: '思维的规则', law: '波普尔可证伪性与归谬：不能指出“什么证据出现证明我错”的判断只是盲信；严分相关与因果。', books: ['波普尔《科学发现的逻辑》', '柯匹《逻辑学导论》', '麦克伦尼《简单的逻辑学》'], use: '识破职场画饼、面试辨伪、论文与方案严密论证' },
+        { code: '04', group: '社会与博弈', name: '社会学', essence: '人与结构的互动', law: '弱连接优势与差序格局：跨阶层机会来自跨圈层弱连接；熟人社会须防人情道德绑架。', books: ['格兰诺维特《弱连接的力量》', '费孝通《乡土中国》', '布尔迪厄《区隔》'], use: '跨圈层求职跳槽、应对老家亲戚人情网' },
+        { code: '05', group: '心智与人文', name: '文学', essence: '人性的镜子', law: '复杂人性灰度共情：在匮乏与欲望的张力中读懂人心言外之意，在世俗洪流里守住精神锚点。', books: ['路遥《平凡的世界》', '毛姆《刀锋》', '陀思妥耶夫斯基《卡拉马佐夫兄弟》'], use: '深度识人察言、精神枯竭时重建内心韧性' },
+        { code: '06', group: '社会与博弈', name: '经济学', essence: '权衡与选择', law: '机会成本、比较优势与柠檬市场信号：沉没成本归零不看；用高可信作品集击穿学历信息不对称。', books: ['摩根·豪泽尔《金钱心理学》', '索维尔《经济学的思维方式》', '阿克洛夫《柠檬市场》'], use: '谈薪选Offer、储蓄消费配比、及时止损' },
+        { code: '07', group: '数理与逻辑', name: '物理学', essence: '自然的语言', law: '熵增定律与第一性原理：孤立系统必走向衰败，规律训练、整洁环境与复盘就是持续输入负熵。', books: ['费曼《费曼物理学讲义》', '薛定谔《生命是什么》', '韦斯特《规模》'], use: '生活秩序重建、剥离行业惯例回到物理事实算账' },
+        { code: '08', group: '数理与逻辑', name: '数学', essence: '宇宙的逻辑', law: '幂律分布、凯利公式与贝叶斯更新：少数关键决策贡献90%复利；下注永留不破产余量；按新证据动态改判断。', books: ['波利亚《怎样解题》', '爱德华·索普《战胜一切市场的人》', '塔勒布《肥尾效应》'], use: '现金流仓位风控、拆解陌生难题、概率化决策' },
+        { code: '09', group: '社会与博弈', name: '历史学', essence: '时间的教训', law: '周期均值回归与势能定律：行业有盛衰钟摆，狂热时不加杠杆，顺应硬科技与AI结构性大潮。', books: ['威尔·杜兰特《历史的教训》', '司马光《资治通鉴》', '达利欧《原则：应对变化中的世界秩序》'], use: '判断行业兴衰周期、用长周期视角消解短期得失' },
+        { code: '10', group: '社会与博弈', name: '政治学', essence: '权力的游戏', law: '非正式权力节点与利益同盟：解决别人搞不定的跨部门麻烦即可获得超职级话语权；改革先算谁受益。', books: ['杰弗里·费佛《权力》', '托马斯·谢林《冲突的战略》', '马基雅维利《君主论》'], use: '大型企业跨部门推进项目、向上汇报与谈判防坑' },
+        { code: '11', group: '社会与博弈', name: '法学', essence: '秩序的边界', law: '契约证据留痕与权利边界：未写入盖章合同的承诺视为零；严守上市公司商业秘密与试用期法定上限。', books: ['《劳动合同法》实务精解', '孟德斯鸠《论法的精神》', '迈克尔·桑德尔《公正》'], use: '签三方/Offer排雷、企业数据安全合规、自身维权' },
+        { code: '12', group: '心智与人文', name: '宗教学', essence: '终极的追问', law: '无常观与世俗戒律：因上全力以赴，果上随缘不执；用规律作息与正念觉察消解存在性焦虑。', books: ['威廉·詹姆斯《宗教经验之种种》', '《金刚经》/ 一行禅师《正念的奇迹》', '韦伯《新教伦理与资本主义精神》'], use: '重大挫折心理重建、深夜虚无焦虑与执念放手' },
+        { code: '13', group: '社会与博弈', name: '人类学', essence: '文化的透镜', law: '礼物互惠契约、邓巴数（核心5人）与田野观察：看清人情债隐性成本；进新组织前30天先观察部落文化。', books: ['马塞尔·莫斯《礼物》', '罗宾·邓巴《你需要多少朋友》', '格尔茨《文化的解释》'], use: '新公司前3个月文化融入、人情往来与核心朋友圈分配' },
+        { code: '14', group: '心智与人文', name: '教育学', essence: '灵魂的唤醒', law: '刻意练习与主动提取：无即时纠错反馈的机械重复不涨功力；合上书复述与录音逐字复盘留存率高5倍。', books: ['艾利克森《刻意练习》', '彼得·布朗《认知天性》', '杜威《民主主义与教育》'], use: '跨界速通HR新模块、练90秒面试表达、掌握新技术' },
+        { code: '15', group: '工程与管理', name: '管理学', essence: '效率与人性', law: '高杠杆管理率与对话匹配：花2小时写自动脚本省全年100小时；沟通先匹配务实/情感/社交频道。', books: ['德鲁克《卓有成效的管理者》', '安迪·格鲁夫《高产出管理》', '杜希格《超级沟通者》'], use: '达成招聘OKR、流程自动化提效、主持会议与协同' },
+        { code: '16', group: '数理与逻辑', name: '计算机科学', essence: '世界的可计算性', law: '探索-利用权衡（21岁高探索权重）、减少上下文切换开销、解耦与确定性回退（Fallback）。', books: ['克里斯蒂安《算法之美》', '布鲁克斯《人月神话》', '《计算机程序的构造和解释 SICP》'], use: '防碎片化时间耗损、设计AI Agent架构、人生阶段策略切换' },
+        { code: '17', group: '工程与管理', name: '工程学', essence: '把理论变成现实', law: '2倍安全裕度（冗余设计）、系统瓶颈识别与防呆清单：任何关键过渡期预算与时间都留足双倍余量。', books: ['德内拉·梅多斯《系统之美》', '佩特罗斯基《设计原本》', '阿图·葛文德《清单革命》'], use: '跨城离职入职资金衔接、复杂工作零失误交付QA' },
+        { code: '18', group: '生命与空间艺术', name: '医学', essence: '对抗熵增与不确定性', law: '医学3.0早期预防远胜抢救：睡眠≥7.5h、力量增肌、心肺有氧与肺部定期随访是一切财富的服务器底座。', books: ['彼得·阿提亚《超越百岁 Outlive》', '马修·沃克《我们为什么要睡觉》', '穆克吉《细胞传》'], use: '评估加班损耗、宿舍睡眠取舍、增肌营养与体检风控' },
+        { code: '19', group: '生命与空间艺术', name: '建筑学', essence: '凝固的哲学', law: '场域塑造行为与最短动线：不靠昂贵意志力硬撑，用采光、静音、工学椅与10分钟通勤动线自动托举状态。', books: ['克里斯托弗·亚历山大《建筑模式语言》', '阿兰·德波顿《幸福的建筑》', '维特鲁威《建筑十书》'], use: '宿舍/出租屋改造、高专注桌面布置、选址通勤评估' },
+        { code: '20', group: '生命与空间艺术', name: '艺术学', essence: '情感的符号化', law: '品味即AI时代稀缺壁垒 & 少即是多：克制留白的视觉排版与干净挺拔的OOTD质感，是无声的高级名片。', books: ['贡布里希《艺术的故事》', '原研哉《设计中的设计》', '约翰·伯格《观看之道》'], use: '打磨交互作品集与简历审美、日常穿搭质感、内容创作调性' }
+      ];
+
+      let activeScenario = 'sc1';
+      let mentorCamp = '全部';
+      let discGroup = '全部';
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const act = b.dataset.tab === target;
+            b.classList.toggle('tab-active', act);
+            b.classList.toggle('bg-[var(--background)]', !act);
+          });
+          ['router', 'mentors', 'disciplines'].forEach(p => {
+            document.getElementById('panel-' + p).classList.toggle('hidden', p !== target);
+          });
+        });
+      });
+
+      // Render Scenarios
+      function renderRouter() {
+        const btns = document.getElementById('scenario-btns');
+        const out = document.getElementById('scenario-output');
+        btns.innerHTML = scenarios.map(s => {
+          const act = s.id === activeScenario;
+          return `<button type="button" data-sc="${s.id}" class="text-left p-3 rounded-xl border transition ${
+            act ? 'chip-active' : 'border-[var(--card-border)] bg-[var(--background)] hover:opacity-90'
+          }">
+            <div class="text-xs md:text-sm font-bold">${s.title}</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${s.desc}</div>
+          </button>`;
+        }).join('');
+
+        const cur = scenarios.find(s => s.id === activeScenario) || scenarios[0];
+        out.innerHTML = `
+          <div class="p-3 rounded-lg soft-primary text-xs md:text-sm font-medium leading-relaxed">
+            <strong>🔍 费曼 × 张一鸣底层重定义：</strong>${cur.redefine}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl border border-[var(--card-border)] bg-[var(--card)] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold px-2 py-0.5 rounded soft-success">⚡ 主攻破局组（取其长）</span>
+              </div>
+              <div class="space-y-2 text-xs leading-relaxed">
+                ${cur.offense.map(o => `<div><strong>${o.who}：</strong><span class="text-[var(--muted-foreground)]">${o.move}</span></div>`).join('')}
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl border border-[var(--card-border)] bg-[var(--card)] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold px-2 py-0.5 rounded soft-warning">🛡️ 盲区制衡组（避其短）</span>
+              </div>
+              <div class="space-y-2 text-xs leading-relaxed">
+                ${cur.defense.map(d => `<div><strong>${d.who}：</strong><span class="text-[var(--muted-foreground)]">${d.guard}</span></div>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-[var(--muted-foreground)]">🏛️ 调用的正交学科定律与对症经典：</div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              ${cur.lenses.map(l => `
+                <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-xs leading-relaxed">
+                  <span class="inline-block px-2 py-0.5 rounded soft-primary font-semibold mb-1">${l.code}</span>
+                  <div>${l.law}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        btns.querySelectorAll('[data-sc]').forEach(b => {
+          b.addEventListener('click', () => {
+            activeScenario = b.dataset.sc;
+            renderRouter();
+          });
+        });
+      }
+
+      // Render Mentors
+      function renderMentors() {
+        const camps = ['全部', '守正复利', '破局杠杆', '风控反脆弱', '系统进化', '创客实验', '求真第一性', '底线现实'];
+        const fWrap = document.getElementById('mentor-filters');
+        fWrap.innerHTML = camps.map(c =>
+          `<button type="button" data-camp="${c}" class="px-2.5 py-1 rounded-md border transition ${
+            c === mentorCamp ? 'chip-active font-semibold' : 'border-[var(--border)] bg-[var(--background)]'
+          }">${c}</button>`
+        ).join('');
+
+        fWrap.querySelectorAll('[data-camp]').forEach(b => {
+          b.addEventListener('click', () => {
+            mentorCamp = b.dataset.camp;
+            renderMentors();
+          });
+        });
+
+        const list = mentorCamp === '全部' ? mentors : mentors.filter(m => m.camp === mentorCamp);
+        document.getElementById('mentors-grid').innerHTML = list.map(m => `
+          <div class="p-4 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs px-2 py-0.5 rounded soft-primary font-bold">${m.num}</span>
+                <h3 class="text-sm md:text-base font-bold">${m.name}</h3>
+              </div>
+              <span class="text-xs px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${m.camp}</span>
+            </div>
+            <p class="text-xs italic text-[var(--muted-foreground)]">${m.quote}</p>
+            <div class="text-xs space-y-1">
+              <strong class="block">核心心智模型：</strong>
+              <ul class="space-y-0.5 pl-3 list-disc text-[var(--muted-foreground)]">
+                ${m.models.map(x => `<li>${x}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-xs leading-relaxed">
+              ${m.caseText}
+            </div>
+            <div class="p-2.5 rounded-lg soft-warning text-xs leading-relaxed">
+              <strong>⚖️ 盲区与取长补短：</strong>${m.blind}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Disciplines
+      const searchInput = document.getElementById('disc-search');
+      function renderDisciplines() {
+        const groups = ['全部', '心智与人文', '社会与博弈', '数理与逻辑', '工程与管理', '生命与空间艺术'];
+        const fWrap = document.getElementById('disc-filters');
+        fWrap.innerHTML = groups.map(g =>
+          `<button type="button" data-grp="${g}" class="px-2.5 py-1 rounded-md border transition ${
+            g === discGroup ? 'chip-active font-semibold' : 'border-[var(--border)] bg-[var(--background)]'
+          }">${g}</button>`
+        ).join('');
+
+        fWrap.querySelectorAll('[data-grp]').forEach(b => {
+          b.addEventListener('click', () => {
+            discGroup = b.dataset.grp;
+            renderDisciplines();
+          });
+        });
+
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = disciplines.filter(d => {
+          if (discGroup !== '全部' && d.group !== discGroup) return false;
+          if (!q) return true;
+          return [d.code, d.name, d.essence, d.law, d.use, ...d.books].join(' ').toLowerCase().includes(q);
+        });
+
+        document.getElementById('disc-grid').innerHTML = filtered.map(d => `
+          <div class="p-4 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs px-2 py-0.5 rounded soft-primary font-bold">${d.code}</span>
+                <h3 class="text-sm md:text-base font-bold">${d.name}</h3>
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">· 本质：${d.essence}</span>
+              </div>
+              <span class="text-xs text-[var(--muted-foreground)]">${d.group}</span>
+            </div>
+            <p class="text-xs leading-relaxed"><strong>核心定律：</strong>${d.law}</p>
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              ${d.books.map(bk => `<span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs">${bk}</span>`).join('')}
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] pt-0.5"><strong>调用时机：</strong>${d.use}</p>
+          </div>
+        `).join('');
+      }
+      searchInput.addEventListener('input', renderDisciplines);
+
+      renderRouter();
+      renderMentors();
+      renderDisciplines();
+    })();
+  </script>
+</body>
+</html>
