@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#194c3f" />
+  <title>战略罗盘 · 个人发展与决策工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23194c3f'/%3E%3Cpath d='M12 28L20 11l8 17-8-4-8 4z' fill='%23dfef9f'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f5f6f1;
+      --card: #ffffff;
+      --surface: #fbfcf9;
+      --border: #dce2d8;
+      --line: #e7ece4;
+      --fg: #152b23;
+      --muted: #5b6e64;
+      --primary: #194c3f;
+      --primary-fg: #f4f9f5;
+      --primary-soft: rgba(25, 76, 63, 0.11);
+      --success: #1b7a4e;
+      --success-soft: rgba(27, 122, 78, 0.13);
+      --warning: #b36b00;
+      --warning-soft: rgba(179, 107, 0, 0.14);
+      --error: #c03535;
+      --error-soft: rgba(192, 53, 53, 0.13);
+      --chart-1: #194c3f;
+      --chart-2: #2f9e69;
+      --shadow: 0 6px 22px rgba(21, 43, 35, 0.05);
+    }
+    html.dark {
+      --bg: #0d1613;
+      --card: #14211d;
+      --surface: #101b17;
+      --border: #253932;
+      --line: #1e3029;
+      --fg: #e7f0ec;
+      --muted: #93a89e;
+      --primary: #48c78e;
+      --primary-fg: #082016;
+      --primary-soft: rgba(72, 199, 142, 0.15);
+      --success: #48c78e;
+      --success-soft: rgba(72, 199, 142, 0.16);
+      --warning: #f0b44c;
+      --warning-soft: rgba(240, 180, 76, 0.16);
+      --error: #f26d6d;
+      --error-soft: rgba(242, 109, 109, 0.16);
+      --chart-1: #56b6f7;
+      --chart-2: #48c78e;
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px 14px 48px;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1140px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .subcard {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(20px, 3vw, 26px); font-weight: 800; letter-spacing: -0.02em; }
+    h2 { font-size: 17px; font-weight: 750; }
+    h3 { font-size: 15px; font-weight: 700; }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); }
+    .pill-success { background: var(--success-soft); color: var(--success); }
+    .pill-warning { background: var(--warning-soft); color: var(--warning); }
+    .pill-error { background: var(--error-soft); color: var(--error); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .kpi-val { font-size: 19px; font-weight: 800; margin-top: 4px; }
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .tab-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .section-stack { display: grid; gap: 18px; margin-top: 18px; }
+    .hidden { display: none !important; }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .stage-btn {
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--fg);
+      cursor: pointer;
+      font: inherit;
+    }
+    .stage-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .bullet-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 9px; }
+    .bullet-list li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .check-item.done { opacity: 0.68; }
+    .check-item.done .check-text { text-decoration: line-through; color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .lock-wrap {
+      max-width: 460px;
+      margin: 64px auto;
+      text-align: center;
+    }
+    .text-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font: inherit;
+      margin-top: 12px;
+    }
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--fg);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 920px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .col-7, .col-5 { grid-column: span 12; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      body { padding: 10px 10px 40px; }
+      .card { padding: 14px; }
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+      .tab-btn { white-space: nowrap; flex-shrink: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Lock Screen (Only shown in Encrypted Mode when locked) -->
+  <div id="lock-screen" class="container lock-wrap card hidden">
+    <div class="pill pill-primary">🔒 AES-256-GCM 端到端加密保护</div>
+    <h1 style="margin-top:12px;">个人战略罗盘</h1>
+    <p class="muted" style="margin-top:8px;font-size:13px;">
+      起始个人数据已加密，公开仓库不存储任何明文隐私或密钥。请通过完整专属书签链接打开，或在下方粘贴解锁密钥：
+    </p>
+    <form id="unlock-form" style="margin-top:14px;">
+      <input id="key-input" type="password" class="text-input mono" placeholder="粘贴 43 位专属密钥或含 #key= 的完整链接" required autocomplete="off" />
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;">
+        <button type="submit" class="btn btn-primary" style="width:100%;">解锁进入罗盘</button>
+      </div>
+    </form>
+    <p id="unlock-error" style="color:var(--error);font-size:12px;margin-top:10px;" class="hidden"></p>
+  </div>
+
+  <!-- Main App -->
+  <div id="app-root" class="container hidden">
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <div id="badge-row" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+          <h1 id="doc-title">战略罗盘</h1>
+          <p id="doc-subtitle" class="muted" style="font-size:13px;margin-top:4px;"></p>
+        </div>
+        <div class="toolbar">
+          <button id="theme-btn" type="button" class="btn">🌓 切换暗色/亮色</button>
+          <button id="copy-link-btn" type="button" class="btn">📱 复制手机加密链接</button>
+          <button id="export-btn" type="button" class="btn">⬇ 导出进度</button>
+          <button id="import-btn" type="button" class="btn">⬆ 导入进度</button>
+          <button id="lock-btn" type="button" class="btn hidden">🔒 清除本机密钥</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="subcard">
+          <div class="muted" style="font-size:12px;">核心生态位 (Scott Adams)</div>
+          <div id="kpi-niche" style="font-size:15px;font-weight:750;margin-top:5px;"></div>
+          <div id="kpi-niche-sub" class="muted" style="font-size:12px;margin-top:2px;"></div>
+        </div>
+        <div class="subcard">
+          <div id="kpi2-label" class="muted" style="font-size:12px;">年度预计净结余</div>
+          <div id="kpi-annual-save" class="kpi-val mono" style="color:var(--success);">—</div>
+          <div class="muted" style="font-size:12px;margin-top:2px;">已扣除每月快乐体验预算</div>
+        </div>
+        <div class="subcard">
+          <div class="muted" style="font-size:12px;">每月无负罪感快乐预算</div>
+          <div id="kpi-fun-budget" class="kpi-val mono" style="color:var(--primary);">—</div>
+          <div id="kpi3-sub" class="muted" style="font-size:12px;margin-top:2px;">日常微体验与阶段里程碑</div>
+        </div>
+        <div class="subcard">
+          <div class="muted" style="font-size:12px;">排雷与过渡关键清单完成度</div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span id="kpi-check-text" class="kpi-val mono">0 / 8</span>
+            <span id="kpi-check-pct" class="muted mono" style="font-size:12px;">0%</span>
+          </div>
+          <div class="progress-track"><div id="kpi-check-bar" class="progress-fill" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="主导航">
+        <button data-tab="roadmap" class="tab-btn active">1. 路线图 & Offer 排雷</button>
+        <button data-tab="wealth" class="tab-btn">2. 现金流 & 3年复利模拟</button>
+        <button data-tab="hobbies" class="tab-btn">3. 四大热爱阶梯解锁</button>
+        <button data-tab="relations" class="tab-btn">4. 伴侣 · 家庭 · 沟通急救</button>
+        <button data-tab="redblack" class="tab-btn">5. 随身红黑榜 & 大佬心法</button>
+      </nav>
+    </header>
+
+    <!-- Panel 1: Roadmap -->
+    <section id="panel-roadmap" class="section-stack">
+      <div class="grid-12">
+        <div class="card col-7">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h2>从短期到长期的四阶段跃迁地图</h2>
+            <span class="muted" style="font-size:12px;">点击切换阶段</span>
+          </div>
+          <div id="stage-buttons" class="grid-4"></div>
+          <div id="stage-detail" class="subcard" style="margin-top:12px;"></div>
+        </div>
+        <div class="card col-5" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <h2>四维技能叠加雷达</h2>
+            <p class="muted" style="font-size:12px;margin-top:3px;">无需单点硬拼名校社牛，用交叉复合建立高溢价</p>
+          </div>
+          <div style="display:flex;justify-content:center;margin:10px 0;">
+            <canvas id="radar-canvas" width="330" height="250" style="max-width:100%;"></canvas>
+          </div>
+          <div style="display:flex;justify-content:center;gap:18px;font-size:12px;">
+            <span style="display:flex;align-items:center;gap:6px;"><i style="width:11px;height:11px;border-radius:3px;background:var(--chart-1);display:inline-block;"></i><span id="radar-l1">当前</span></span>
+            <span style="display:flex;align-items:center;gap:6px;"><i style="width:11px;height:11px;border-radius:3px;background:var(--chart-2);display:inline-block;"></i><span id="radar-l2">目标</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+          <div>
+            <h2>眼下最关键的 8 项排雷与过渡清单（勾选自动保存）</h2>
+            <p class="muted" style="font-size:12px;">查理·芒格反向排雷：1 月中旬提离职前锁死条款，回乡过年砍掉论文重头</p>
+          </div>
+          <button id="reset-checks-btn" type="button" class="btn">重置勾选</button>
+        </div>
+        <div id="checklist-container" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- Panel 2: Wealth Simulator -->
+    <section id="panel-wealth" class="section-stack hidden">
+      <div class="grid-12">
+        <div class="card col-5">
+          <h2>现金流 & 快乐预算模拟器</h2>
+          <p class="muted" style="font-size:12px;margin-top:3px;">拖动滑块测试：留出体验预算，照样快速筑起安全垫</p>
+          <div style="display:grid;gap:14px;margin-top:16px;font-size:12.5px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>离职时手头起始现金</span><strong id="val-init" class="mono"></strong></div>
+              <input id="inp-init" type="range" min="2000" max="30000" step="1000" />
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>实习过渡期月数 (含等毕业证)</span><strong id="val-intern-m" class="mono"></strong></div>
+              <input id="inp-intern-m" type="range" min="3" max="5" step="0.5" />
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>转正扣五险一金后实际到手</span><strong id="val-net" class="mono"></strong></div>
+              <input id="inp-net" type="range" min="6500" max="9500" step="100" />
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>包吃住下每月基础杂支/营养加餐</span><strong id="val-living" class="mono"></strong></div>
+              <input id="inp-living" type="range" min="800" max="3000" step="100" />
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>快乐与热爱体验基金比例</span><strong id="val-fun-rate" class="mono" style="color:var(--primary);"></strong></div>
+              <input id="inp-fun-rate" type="range" min="5" max="25" step="1" />
+            </div>
+          </div>
+          <div id="cashflow-alert" class="subcard" style="margin-top:16px;font-size:12.5px;"></div>
+        </div>
+
+        <div class="card col-7" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <h2>未来 36 个月净流动性现金积累曲线</h2>
+            <p id="chart-sub" class="muted" style="font-size:12px;margin-top:2px;">基于当前参数测算的保底净储蓄趋势</p>
+          </div>
+          <div><canvas id="wealth-canvas" width="560" height="260" style="width:100%;"></canvas></div>
+          <div class="grid-3" style="text-align:center;">
+            <div class="subcard">
+              <div class="muted" style="font-size:12px;">过渡期最低现金水位</div>
+              <div id="sim-min" class="mono" style="font-size:16px;font-weight:800;margin-top:4px;"></div>
+            </div>
+            <div class="subcard">
+              <div class="muted" style="font-size:12px;">满 1.5 年净存款 (2028夏)</div>
+              <div id="sim-18m" class="mono" style="font-size:16px;font-weight:800;margin-top:4px;color:var(--primary);"></div>
+            </div>
+            <div class="subcard">
+              <div class="muted" style="font-size:12px;">满 3 年净存款 (2030初)</div>
+              <div id="sim-36m" class="mono" style="font-size:16px;font-weight:800;margin-top:4px;color:var(--success);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 3: Hobbies -->
+    <section id="panel-hobbies" class="section-stack hidden">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px;">
+          <div>
+            <h2>《最优解人生》记忆股息 · 四大热爱阶梯解锁器</h2>
+            <p class="muted" style="font-size:12px;margin-top:2px;">不搞苦行僧式零娱乐，也绝不背车贷消费贷——按存款水位科学解锁</p>
+          </div>
+          <label class="subcard" style="display:flex;align-items:center;gap:10px;font-size:12.5px;padding:8px 12px;">
+            <span class="muted">拖动测试你的存款水位：</span>
+            <input id="hobby-savings-input" type="range" min="3000" max="80000" step="1000" value="10000" style="width:120px;" />
+            <strong id="hobby-savings-readout" class="mono">¥10,000</strong>
+          </label>
+        </div>
+        <div id="hobby-cards" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- Panel 4: Relations -->
+    <section id="panel-relations" class="section-stack hidden">
+      <div id="relations-grid" class="grid-3"></div>
+    </section>
+
+    <!-- Panel 5: Red/Black & Mentors -->
+    <section id="panel-redblack" class="section-stack hidden">
+      <div id="mentors-grid" class="grid-3"></div>
+      <div class="card">
+        <h2 style="margin-bottom:10px;">日常决策一秒校准：高性价比「红黑榜」</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:105px;">决策维度</th>
+                <th>✅ 死磕到底的高性价比投入（正复利）</th>
+                <th>❌ 果断砍掉的低性价比消耗（负收益）</th>
+              </tr>
+            </thead>
+            <tbody id="redblack-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <input id="import-file" type="file" accept="application/json,.json" hidden />
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const ENCRYPTED_MODE = true;
+      const COMPASS_SEED = {"iv":"pNHYIAr2VJO-5anw","data":"TQTYab18_C_2ssrCifg7txPAC7QmWlgJqd2wy1BpCO8aoLG42-eFfzOU9EP_I3riCu5ZkMHZKZadDJeGyQOmdazFu2NfK4quUd29dFr-9E7IafI7PveIMWID5ovvMXXSXEahHDdT_-93zdQyybGYwsfrthx6vd9IJyTv6BJok4kuotwHBxDqDb91LxEjg4TPGgwM8gcMVIm8Ek-4HlF0N9qQkGD3dGIiVvufVWBIfNBvSqdcCJ4L4J3LfF65rYW-RJ1LTH4pfUPWpPqNvC2Mlyg4hd_KeG1xvJghqUy0hfH_1r7vbdxZxsr2pMF8Qtt3nMNr5i87RwBeUdkdfQ-daGEX69lyFFN1wjiFUydFx2uYcg1N5cg3NeFW3cqlpxNLF_Apkx7KlHeQ9izxvLlgfKOR0fpeaPcR6yPfuHr4Sb75st_A49v1M0nQDDJJt5_Y6WNrBeDYL4eV7ssrPT1k8spRgWGCiNg-IPwLG-0Mq0RyqOU5_Qmp1ZAod7dFoZE94iGfOMv6lhwUUoN17ZQhjx4ogVYDeNUwOJdzZ7cD2Exssqnoe8LR1wu_c6ucsufDLvmCJ_er5IY4Tdvkn-Nr3ddeDY9meVTBggdl5lrhs0dLexwGXbA58ajthOGYtneAbSn6gBQRmGZubzJRzB1oNj1tW50J1wYGsmyX51GrNMiMhM9v1WftNlXi2CmmuJIxdaTcxrgrmJtpSbQG9zt5JJNCTWDJsxwgNHy8W8ra4BJkPNP3usryGLSwB547pS2A0nuMG9nUzxE8qWQe0Ph6d4YPLlwUeS3ImMf_8jruLjRQJ5pUaiv521_CSo44ivKPPfWGYSla8nPWbtizCMNnrUsVkUJkK2maSyOkOteuanpwLLbHVIvIxxW9UvO3N0NsPSU0m4yJ-yPvu5Fre8RxbVDau85x-uUOanAPdL2c-GbxYuvNFn9NbD6sa6Cmkk38-Cv_smEzg4a8FeQbvxy4bmuN6EmDlJCqIJ9sSWUfQS98X9EGj7EcEmTntSsSHAu3jzeEauSc_wJ-S1bmIAs-DvnVRE3PPJPTMrViFgKNch8DMDn6AIALeLTDkQVZm5xldVH5ePCrAu0N5D5d88KsVqFtJTzecIxTKv8JuLyu7G_h2D4qe04esSA9EOGeUMQhMhEqTvB4kIGaUHGs1VrTCwPGX-AWdCTuUG7QBmmsaPin44_mH43AIGyMGavROwVEBpjQMowM4pNdgJZ30AoQzx6hB3ZbYpF4D3Kf8Qj2iOp69mIMvHE2YtbGRPidfVzfXSOg3a81_FAUK3U2Wz1bpGNqu6BBOm5Ku6u05DAhqXd8ZBp9HN3dZwMG_9C1fwkPAM7gQRo1e0oSl82EYd-ulxTEWSGoNHzATSFS1mPlC3Gok0mICrZFXXjDTw3QlM8OmqVzHRWOp8UnUukA6asCoGJYJYr4ixc-Cf8iTWJvWa2gvRl-ohu1AqpfxI8po3fElLBasTEZVbYewCCl0sXstgcOwl6QsIpFYQPjWgHArWbueS67rXYa-Fa4MQ5LvTsbZ8ZRkLHra7sUi_UB2PZPqTC46yrcLVombDPpOFNCMG4SrmM0VTUnac1_dGKyzy7mwcj_OKHwW_qEndRYgr-T_kpDc6ejKVzyEGJaLaHw58PxQjCj2VN4Rpb61tzr0SYHksE1UavMNGzeRqOwaItneDFqN9Hv8jR_fLZ9xnxyxVXYTCSov-SuEqmhundALS3iX4bTMuBW2xteouflt7S3aANjhHxhdDmdzWnBi9CjTcRF2YjJWbk7PjWNUfldH2wl6DbjvitiJ2EWOGLoDlA5xrMVSt-QtS8_lS8t5moyTXTMIECPm95s2SJ9R7902DNabjMZCFQ6rKkZl0f5F8EzfXy_YXkBcwMr4rPQeAalob72t3bgnX4fcN9CPO8BDXgN2kyDvHxqGzN3kDnQnQjrfL0CrlQ8UJ6HdxF7pjnHZmihWZ9jY011OzfditLCJHWc9NDnEhTyjyW9jP-Ja7SDcOProiDgoYIFLKZbRRCJ7ozEptuIvb_CmitGkN3thbKik4vZNmhmcuXVBMnyZVAu8-h9kFLggsHHiD_qOeWD6PTaGV0Pdb7KleN_i0JW97Vjes3h31Ifjz4fH8dB8_ZGodwn4chPHOmkk5skHLlwqJhhbW75it0sYPmALWfnaNDTesS8LbFKFGOaJwU5F5dbguXeTfM3cYD9X7Hmz8TUDOSGT3KYs2XRsqOaLvPsHznl2ly5MIt7DggNSKT7BOM8UJCOQ4fSfUiC4su02XxqBg_BD6A1ZKUPB5VokPnGmxpd9QKqQtX34yHLB0EaRokPBbJ8KX_yi12raZ44oChSgvDV_YoI3YY0RG4Nm0jCOueqb_ybNFVCeUSp3vpWgcDr9w87V7voap83emJDGXAmb1Jbn-RydCd2jqknGWC1RQVl-pKjNEWSVH3TmODQ6VjALRTHsr4ONM9BHnuZZE8u8pMOZX3O2YEHUzgR7U7VFG2bxsk40RxoE6N44Q7tPQVot4q1etEL-OIkGcY528pGO9xrCbAu_Fbu10NyFjpgr7FqxMl4hCIQ4YEJz81ILUgDcZBPIvqYJqP_-ulESom0r3ifzhI6AFD_ET6RnEdCV1PKK7nuJtnotXS1LPg8s5l2tGTxIDBfSgtid-HFEXMP26mllpm5Pr92FW1wwLRD3q9f4fPnKZOxQIzqci3yF7CORRQQ8qnPqDlq4qXJBRis3xc-sqO4FDq_Q-G4hDIPNfoMaNdKzqxUdhjYZhJzeWuyQX787e2-Vc4sITxXvL5Aqcy7E2JhgcGoDBN9pUcVEe_tptpSuXeltj8Eso2jcP7ob6Q8GGse0ucrzSxQWq4yo7QoaTYOLeEmRAcoIW2WA60x5-3eKUZdDpubVxL9A5lDDG01YVRAIuhXrZPoGpiv-uqb8cTedkmlpcXHDj3cdm9vnvkQz5Uh-zdSWZO8MJgkqVqESy17KmPZVy6c4zQH9o9v9u7ECEnUI-6r-jHCYHxTsf2NiYqUpl_r1G5Zc1X4__rN5qIxs0SEvcx7PFXM2eemaeBcmO19bOeKoP3IXxcooja8EgaJxUJuXgch-n8X0A9K7M7Jbm9BmFdduokMcdvyDCT3D3yu0m0VB-ge2YbodZaqXutIBwy1bNymQe78l-I3s7VxCk7QDofazzS32hXkE4AgyLAIc_VHTIh16a4idmYVSV8IM665QpLLrYXBRhWmNEuygfAAig5jVVt8SobkJ4rR4p_LmKaY-eSgCVPFFLRQSUB5sNuld42PXT-qI07uD_NvbcyAqm8V4JqaN2myRwqZ32eLnoNIfUdrnX79Zj-aMfXWHJ4RJIg0TrvNWs3oJo7XzPiAV8cEE25WfEXLUyeTNgE3GA8ZPgU7ZmPAv669SV1Qhx3HmPllOU3iQodSrkKIfvzMke0s7o3y4dytSiBGzGKuBr1D8IW5G-qz5THWOd8umhjs8cSGdCqQQuW6uj8tMFmv10h5OwKxT4d51l1OZhGw1v5tO2qxPURTxMB0nNizSY1-AohdmagIdZMhBM_yzfm9fFKtCaxbYoqMPECrsxuMQ4rneHufaHiddmw7LHAmb5Ih3DRSQVJvcsVN9e0LPAH8q-o6mGKUuUsnqvK1w3y7M7cJhZM9xBMKrk-LrJDxunrsGx2uB8tLLj_SF_iL-C7r4DtEO2a1dpmaJkuYvTRI9ic2K0HjiZ1J4qhEqOyvvWuPfzBNeyGZxFh-lwCOxUWLtq-fxMwHkgadt_lWca_csBGRFNA1EDgB46pDcv636r8FdGWyupbKP2ir4kQfSgNPE9hGCAAArGHxAQOh_fhYahhEUTQiSi3ETGHtljuXtpHQOzI3ihux1-amI22jgbz4XIjj4jMahuLiu-ANI-VrS_TQIotBvDXTs3JMtJKG0LxDy3z8QxS3zN8eoDgKZ9D9ux01Fdeq66Q0n14ryiEFC_-FxS2VxcY5M4YEPoE_IXo34lxU_USJmeNiAO5ADiMeKVtLW9GK69h-dfZJpCLmS59a4yNt5osYHFiX5VBGaqNz4SL8t3FBOhqKVdFjKKpPb8BrwFyfvDsI3OK9lsqt1AY508bZI8RTpbSfuXj8cI-lUNBIyB8SoVNWU1-XeJJGomXlcyeL3DA10pXAO0cfd5vmCjRlA9SQUpbAj4_R0fyeuuPO039GHEglwfeu9wNkPBIgYYhNUZ8sJiqbRrffm-I18K1Jargsp_Qvr-rc0VlAZSGnaw0pVxrImtmuBsWJ2Jnwys596YKRKtcQg473ExPb2rvvSmQack-wy0saOAUWgAKCLSjXQt7PoEYSXoCGPHBpn4kbKAKpjq1ZBIrsiMvVIvCq5DcNGECuri5E7LpJIsCARefgKZ6yQcDUwNFHgdbLxJERskw7JYD-o8XfgUXBPxNcgu4iCKaA4s_OVtfYTJztk_OGnHG3tPQ_ftHsF56q-MIvJGZ5QLaLY7NLqJDuZbr-v_P_0tKZywy-gl8MOiwer6hNKAyQ9GLYeXzCiZ_db11uSvvbyOz3mrwhJNvBzOCCbv3-mgAKQF8G9TiNBmHskIMtCACHETdVh8VPs1sU9wA7bL_rLBjuAZJk9l-RDP1xzQMdP0x8vHEQzFxZ1jc0k4gPxgSGyJl0xoXgkdLK1iv5BId501rzJYkWaD-xMr1snaYNfhJX26O3jF9nhy0hdw4UfBdE_bIfv6ytGaxMaOb2XcTnDfbDN4EyQE5JFheQtmbKUaEbcBc85Lh4_HhgWAVNDx_ZQc0Wme_5P1EubQH0KRthsL9UnzDR76SD-rXSn2PlIjNGJj0zsymnHZklCKiya4mgLHzPKILvfSCTlx3b83VQTlWQQ_WSpghQDU5xHLoD-ZZ8fGCMinVARIeJd09SF22EKaUtAuGzAoSmkjJoLpAShgdtgnrOgX2jCjlzYM7FkZzd9ARZwN098ixAKBPdzHowKcDPBo4aFZRCAOxVf9yq1nnF0j-svRmaBIJ1M0cy_ChA0kFGDsIfkh65V_k-ai0z5hFmzRi_mge1ia9fFbIUmUz-QtzH53EYPwCwqDr8dMMXeDz1zEKhcGU7qJRMcWFux37NDxwiVr61upBMkUnCw9EHObwQJ7qNEy6rIduA9dNSa__zPpjzI1cRF3uYy7kk3EPpqLBAEEYMg9n77Lu57IyzG2Fw5rXNuZMDvkvVAeBDcrPrHdOaa0ep4wayyRPrhgdAn94m3NQHQxMWil96TEau3JctuJvREPz8Rk6jwbeCDHvWaPUMMhviUUKRnWemupdzxzUZOOeZ-NpNqMOGHGJglMgSh2aT8Gm0fYzBsTZwoUfneb2dia8UEnS5gYjilxiKoI32qmfrO8h4JX1yBC-il9b2-3EX0FR57lqQFpANstfG6n6QkwcSglQq-Ocg9U9rw_MWEXL1dBDvpe81gArNWVBiZ0KGTVZ0lE_EiIa7GtKsQXp5rm09AvstTOAh0QHTHqMJQW4nQdTReSXKbv9DU6DEJedGe7-J9HwDoEsq9mH56sRNtTIWeqlxZVHY9boophpdJPAPIuYA2yV3ISkovT18jCfnngQjnTPxdZwRTJeTw90jAFpkGmiBB9TV6rFMLP6Jg6XZKzykPk-G_At_6Rj0fEcUNdHreFDSHXcQg3mj0BkLlOM8UMvxNAcGXwztkz1AjKGT57ZP039tqpo2reHOjcXTOizGMS_nQQnED70fByItaC2ND9AQ4SVk9jrHOUIcfOBu7jRSivhmLydjNRYXVxTbb7drLf-MJP04CZjE8Q8whZQRjcDLV6yYq1mYqu5_Xg2ykFQPlGILNTispn8F1mjQmM17bgatvwUHsIokHgMEDhUl2cDOHVo95tov6Zo4gSkGQovdKWVD_pOxCbOMKJsoExNPPQMtG4piimuvkRGfshhqVWKp2uk_hVhp31Kxq7S4E2RrIaabfVWPgGDQa9VazVD0GxCTqBs90H2M5d3kZqIRe2Rc0gbemdgWUAYi89_naAgi045jN2tADZwk8yYh_-bn1bqT6T9kWPHtdg7lli-FgmahhE-jKsCLHyqoSBR4_M3UjHXJSrvk4QdKt7QHELYUJYtkFVx-OMuF7QJQKOZIPnG8eWU0_XtIiZhX2euszh_25nGK_akk_kNWutxOeJRobuMD2ir94EftixmJIFdR-uVf0MJxhCr7ilnv8PL8FzGonA4X465O6FtYAO3waZRQO8JSSVe-80SqRygDnhIy0iPfNz4G8BaiiGq7pJeD38rFkQVpgQ6jyZ761YkXNt6ntXTdlrEbyyb8pqvUY5fqs87T7zANkW_MkbMjqN4PKS4qBn_i9HHbEMLgM9d6toC6I_rrx-sR5dhRVU2VMl-vCKKke8pzPpwZLZcvD9YqOs5LSO1MaIRLj3yBQWhZeyujIUecONeLhiamRQGQwSAkxI-3L0IvJf8kqqeIcB33N5QMd0bk0uxTG5qKxyyU27vSspIuCeBZYhUx9YqqHLIo6L5jWb4PrI_D7IosYVJv1hImgHzSr0DHP2pKem6_yEPplHQzRMClpNdC4Lcmfq58bR4QM-_PSU2_44RM7tMG50eszDv4sp2qpxpY7lnqA5YXH_sm_HfFCcmwF_zyv5uBN6sFF_TbSBwAIPRELPtGcWytk6IyFGBOJsHVrlcP-Xvof6Yz1S1U0p47vOodbxs3B2EaMcgEBE7jTO1XIgy0A9985qqIaXmrRnjVoUMfHG_AFcqimUHWRVii3bDtRU5KBttWDWS1aP9qyt3lZSxLpkBqBWl8VEHX5umKhSuokVFVHaj1_FiGn-p1c8cVpiK2yPJbQE0hhKEa7iuSdmtGDw9qhOT1m2hgrLf5MXwVWnGouKLhfk6ZMSkJ1kepupHK3Wobrxs37dPZ4hNeUbISjHGs3lH_jhUnXWxuy5owx9tm8xny-YbP6Irz8yrr9ThL2VgpjGzuuPtyhf6yvUBtXTuIf4jwxiGFoDtmjX0jgNo-nyqt69RcQ6AOWGoyyWL8f2P9BRLnNg2TwdRVJDqV0yL7Ck_ipOVEbta_tgL7vpbtub-JMtYHmaLW_c0KmsexPNhKV9oLAiMDJ0WzcHXInWxt6H5bysuknfRWL4Zq8t9ewiAzu5HuAnSeugXXUDOJReH_KwNNHtVePuJhbrrtYt6lcAGsppalkBl9XJ28Eh-BKyTQOLUg-Wt56gdm6HSmmZpO6NEToHzCp4W6JnsOb8ueC_p488uyrUgc89_eErjdGQFoEddzW_1-xV5go_iwWYeaMt5XWMp3aRqdGrnZ8flkJu_0yPswHY7Rxa4HHVlAaTtGvkeicHlImxvB_918W2i8lQWOoIweBcd08RHp8H0K3EhYCUWG8a_leLJGXqGQSfIJ_jGhbLi58PzXs4Wh0xhhghZB5sS3Gx6axAMHro2j6TIp4YmEhH0Bs0AxwSwzqyHVTjaTvQ2FLkaub5Fa3IR206O_kZ9sVPJxBY-6r-JEPg6dTm3D3zWpzrwN24wG96hfXxCLwMuCZkGfhiLauw-vqxCFr1sBZzME8VvHQmWs0IqJeD_aJzftsm1rS1n2MheKIBb8aah0OqCNC2lHBQKOR2f8XtTSgFrzmVuLscyEjxlBs6Erfgre3gjJv1RS-RV_0TL7Btu2TrbQ4lZWjzvwY5PHOoZeKcF492HUNOZ50v6yFf3VKRcEVGXf6KzOJARQy0hP4I7a_opNkuvsXoHSb7GP9GLKEMmHDOBgkYXLiqCWm8IZBpJWrBE9v_6Cgbo2VVSIq5eC7ByKCVyjNtKCRpYY5uxick3HTZf47L0m8mES3i7AY_IWRMXq8HBns5yBozGUV9BrCvuQyuoKQrV87asufWsCFe2QgdkOhv9vvHNhp_-faM9-QbQB9pfBraBjTPMvwzUmSkrR9kR6UKmAp0th-KYXB8VNvtBRMKq76KmVECx074kMM_SJP6smc69GI9vcLPXLi5HtUMqu2_v3gGWFF14MpwB3OOXef749cD_SoJ4EFNPajLc8hEGQeF5POgboYPvcXKo_hztHMIvHzVl3V4VTR35AtNlGjPP453BBF4AjHGKatr82UV5fNaW40HgA7QIflE_hrKrIgCjwQxUv8qgMG60xbt42RTm-R7RbQtwnl8ljZprtiaX2jPuUc-78Ov6W-P08YTcL7DkB3k1nakioHjRgyoHAeIJuL1qELJmKemDUcXWLRzfQZC3MBqW6IJBDNuKfAIiiS4nXV9_1-8TjdjBfhgdNtMlfPXhgmmocjXDlv-hxld2j-lRXoXGq7ljYghPrM3h5eSHOgFbNpfmPZj-8S-vmzDY7_kzgBvRn1PdREkCREA0qN7v0-8Gf34L3ilFQ3bhNocaMQaUr9Qqv7iaxc4Mft2FC5A6qrxOgKxbdHmv2Nbo18niVMKawOlyy2bOtC1YbC07awwcLljnFEnAO8ZAQCR52WI-fOZ9YNJXxn__b2uFr10F3TkQ8UVeK7SX5MU__TCGamUTRvbM2eJFDQJ4sYrCVV6k1Wqphgj6zyN-W6h1hzqwop59Y5qEg9PhFTXj_Q1CXH_g0P_9lpjjYvScXkB4c4kCATc_Pfpjogm56JJdQekO7XUHiXclPEoNhZeFi_9L2-70f2eVuA59CxyFDxgQm1VYyV9s0N9La4M74lCujNOHT7mqpYx8ZbwngGEhZ7G5dzqjpu74GXA6-zQ6ZN-PtVyb8jKIMNtV6H3SPidVAjOU0SC8LiPieKIB6NZ_4GVIairuf0glj1TPLoEbCFQ1xvA99xsJ7gqs2XxOQRjT54-CeFQJiQV_4Nqu_Nl8EoFKlRJl9Q6t3m2dyK8ZAEl29gJSZSUfpqbUF5J25yNMjD8upWS5VPD9eplvpYnh4P-SGoYAM7muhJvBO9Q_RTLgc2Z98sWzRdwxVHzOE4CcWCtiAbrHzotAzUP-8LTHKwigLngiXi6fW67qMMe771AUDguDhGCkHY8nfHVhXW5GM08GmiHZasEazRiIgy1OLme4ZDOzFr5H8yZ8dV5gz1JleWjZCGgvhRpiw5mocqv0GvNHCu7YR6WeRsgG8NiTK7pLsKUWsUsT7KhD_mxUWoEQ6-0ju21yKCCwDGvIKkStscrzYvzuu6LTi2yDqQ99pODv7uxtetx6CeAIMML0wqqoCBG-iXrSAGKC-vT5Xw2K_fmyZEiEbNC0KuUXCxn5CAlfq3fAo7VJ0uYNGGvGZH5oswmJjr7ajjsQ-xNtriZWOdzhVe7d4eCBohB_Y2CGMBZAXDndoYEpK9tkHPSpN51JnZvOZVKaUg-zJih2F5tOLKBzKYEPWuw8e5wwUhd0KJDlEiPijaHibyBQZcCxkZnq0Cq9LmQy8jBEYEODOjuhdzzfBvHyFTy0fMoSsXpL1hc6L_hmvlu31qf8AK2_D3yiUSlZ6zlbkjpSU-i3hTsu8kzheeM6RU8dy1QjcbV_02Ryt6Uv43jlXqL2yG035duMcsBhT8E-Ivv9YxWwPAgQKASgK6U4lnjbA16uxHy5rr6x53wyL6-jN-v5UD7yfBp5tGAARXMhP1_O-7k99FflfXGQ1GgIi8j8ETu5PF6oLqGc-c4bdxZM7nP6UtDC5SxEkXcb5P20pba2Gg52uE92u53LKs8Rh2WNCSI4a3J1oWGu-VErzqkOmcp6ZsSBMr335mbVjVr9ObIlnmtOpm5g81Gknp82k8JTKfUvxRcMO3wDqa_-QohJPqKtvyybO1AYoP9In9QKHqiounoUihlrgIpBP0PMQM_uw5mGdeZtPIu2HEVciuEEnL-0rqVHPJD-DnG6-NEAao6ua3WQ8gCIylTr1vDuUsu6jk9c9WSkWZUhFJ4cqxh6WHjD6h5W8h4iZz213hjoIX6KmNcRvGDuYsaYMtOCdfYxw4QO4B0X5haZED2i2uvmW-N9nrBrgD8V_HpaOtX-EskM130mrsaUarJV3LQoWR7yUkNM1lu2vlIj8WQoSJQiyISiemJSu8e1qwYjSlZ29dA7YQOQou0zUlHZV3cTJuulpe4G_9j_ztmtITM7HLYl7mwtkR4mWfIpst8-wZ6tlJrSbXQ3BEs6hkHipAUXr0e3K4Hsfbt4t7Q37L1XFLbMxv1DiGXSzyQ31YGxQWiKdhRC0cbxp88UgAXiKJ1gq54xIgTdrAKP_xTfKFFMuzejCguxxayRK4K5Ga4Kg_3TbcNH-F8KDb8I5rRiZ1WaytrrRcU8xHusJhSl54TsDT4ZX4aOeaMdgawa8CnH2sfOCqYoOWc-XErdETkRcimsP1sp_BOEQX5JifZD8cTLDxw_ut7dahIPu_VN8p7FoOTvVLeTz3oY7W01Yh6-0BCARrCKFz55Md9Qcy1wXmVIJqrxp-sHBEV5aTJTevONqesIgKlJzdDhFKytXybrmj3vu7sxJlNpT5LosyATEQUiFkIDxSGURyD2ZXqjkAkpSr0h2l3y3oolsEsBSrGBl0vW4_Ys_sXvanuQh95hJ5A2nm826aF9Cwu5U0j4mgQ-1LQCKcMcEXDM16qkJkBGCNhM-B9nT32qeA3s9jy6xpsSGv0srNyOzGWlxWMUITSLChNKP50Fy-3RUck33yqOVg8VC0IN8hL8Sz8fhSIjnNRXerNgCPnpuQBpzwkvCA0PxwjxXOywGvp4ZCEptWWAs1mcQ09iwbbsyeXcvFNBZ7iQykjlA2IEP71Jokv0p2gveNngnUYSpIwWF9Ve8ee-YSEdptfIfcesaiKuCcQc4cjjda75eHiXM9sfqdUfBgoN6_grD-3b0Spw0H4YiVHjFtE2PuphI2_YknBH5at0q5VrZOQygPlxiPimVk2myyvE9x2bFMFZOrIsoZGvWDc_15QcrWiK6Tfg5HyX8QW_IXsfHgAfWVy6QuFDjkv9jvsW6FXnNeAZzyCwPyj4k_VN-fdpRRRCEoyLADQtIHdx-eoSTH464sdUCHoVW7kSl-yc-QXqIM5a7sYXJieW_Ezl4nWdCIvXZgXOWuBLyZtKsl0Sx6XlCyO5GwVvF8We5afih2D3-bWhF75A7yjFU1jojyvEDSAUJcjEv21N2ceeJ-aqZVi4zGfLsb1MHDoyrYi__yAcaGx4oKZDUqqVp7Xuh5hr-YX383ONLKzvI4nn7W2nkZWqmbDRitNuQrb8t0OS9ZhJmDIEhQfoLt8D-82LWg6OfMnTDeMz80EfGXrWcRgsqC-1g-BBvvZV7zEs3Mm2XYdZvK1BlRkSp-NFgEBJe8CH7F6GtVGlIKJYNDkASxK-Mli0dDBIaBWME1mZAdsjKuZDaZnsKDF46A99spEVmk1ui4ObsDabuUvEf1_MYR-6b-Yd-I4VmXPTHaGn0rLOAq-TpvmEsgolJIxmZnGnMV5fFg71B_vmGQMBoUQWgVrbnGdkR7Cg-4ILlKa3_S3nCJ0FUGgw8wVz8zZYpwiDy-lSI4bbhgXcQyvJkUD86fdwa2B6kZZei-I1L99H0ZI2vbtyjCsyEDVhMmYPL5x2i3zTMw_FqPwuJKTbFQ7W43EsSPaDCUNJq3__3_qttjEGsIr3kR9cusBk95HX9vPyNZleGbFf6qZ0XPBidrtnVyMjHh_u7p3fnhq1fA1ja4DoCvaMQCb5Y20EK27JjBal2zjRmzf2owanmbhZCkgqYg5Q_FbSYY30ZsMQVt93mBrbo83PUxcqfv-EvIK0jWiPngNUt-kvL4My3Mxmmb4NSckwjy3LvBWtL2aw1XL-jxiiCPxFfyjMSLqt9iWS13JKdB7ncq6ZyRQ3gEgmmn0LuvluyILFijr_udS8Hi6i3eiWx0XFGoalbFtiUu5Np_wXqIZQXos6ofXJoEs8Nz4dWJkNDIJ1g1rlBnamcUlJY0H9vf9h4D9wnh8qJXVyQw66NNe-1vHnSljdmwjq0jwiR0U8laoCn8WahQvXMhDA5lGeqQTjrc-ScTBe08KutKAqtdAvfuNExUIqbqcZtyfsAUKVnpwFAK-wII9vcPAIa5jcWkVRPDaW1R7ZSyGICX0Wss1M2bV0vjOYHXnJXIPmboatVdu437HLhLMcfI1siqy2IIvBJm4ZsO26ikIhz-HeEUUbPbM2SqSPx3YJW9mhxHA8okzBs9-l7W26bXQCH9_x2lZ3I3c_7FESqtT9X8LUKfXJbqNiY98hvKHdN7QIMR_Ebv92bBWm4BSfWaQpW7XHDyT5UFyh-hmF4H9J38cWgJJancTKgCxV46EkiJoknULMSlCqcdarQFfjtSf_XCLgMYrmWArjl97rvmXz3XAwZW6ekvQE2Z0-EX7-7Ja3_422Y9I5xkamJvXxDZJL5RFvwaBnxvRUbxM_sZK5toYWBQpNrmDeMRbMxVzJ8d2bjMbeZM95Uo4ZJ9T4mqRs_eNz_D7TJHiCq93_T60TM-3N2lkv9hEp6KnXVFvTKLKfuzvomMcXCpYqG3dLcCnMHami71u44Fclp9E1dZqGDF_wrWFyvTTqsy2t6htK-ERHAbmnIJJKJLl9ysGfFM0F1TsWn2h9uP-3uTaVlegNSN-8hqDYXKUbyhJRdPBjXNzqLIVS7OVhGJKfGqkPiU7-nHLT__7oe5GWyv_EsrTjwsz2PxmCSHd4CO2Q3qbL0chtqRlTD3sg9g7Tn7lZOAbegdBySNrLvMQkGkcPi8dKHQfSsSQu9itybqJGkXbQac2yZCW3yZaD_iSblkE20yICkoraqPoFiJTeQhsMbwx9OjixwW-BbRxI-28imXXxMbR-YsMv1RguGnox_c7T2aAEiuPl2nRJaeMbnq9gLkAq-ppKABQkIwIe1kOfumxJykI_RKE1tRIyhiQPPlauMeXVYq2_e2PirzQuWz713hnB6aJOlMDM8iEFDA-VxCMY5vRfMDh7rCSlPH6udVmDKddXc_CPja4bTct_LFt8i4fSpiQx1HV0R1DwGssyRC6i_wFEOPIGQw2OZ1GPNfu6A-KiT3G_JAakO-M7L7QiEja5D8jxOLHEhY64bRCc-ScqxCA_WeZYOIq_h-lr0wubXprCnA1h9pdQOMh8tlqbkf-IN45Kq49od2KfTmKQBCLaXZtQbs10Y--DRGytih0-ytpRoR8FiKEJ4xSqe4Ay8aXsD-U40313KrJGBd7kbvJAJ_az2mSWvQcVADOnM5TNSf8u7k0_U_KgQC63n35dMOSknxXwjin8Qhsd5JCuiH8VGRdd4mpGK8YutuRcp853IpGsE6RYYbdea6IEMZXne2io2c-REePXr9hRx2ydhjUquNQLPvo4PvZT7zSxM40OK1p6XVqnxX_W0RihFgLnvXkCdTlVY2nt1MLKpdwF1ZvZnQCvvqTv17QChOBdCm-H-GhYnRCNHZuuLq4vlJ_Rm_mlvAdWxlacaQbwhzGuKXq1lLXAK_AENm8yaEayONF4uY_v6BRfUp9_yJkvdeKCa4oNbg6dLc0GKjRV1wUcG1YPYTIzXB-ZhzXEZJcti-FRILvzFpTeq4U4lq6dnUvY5ze4PIFoGsc_TLXDCNCfzWsfvTFO-tXR1xIP_5oNMs6QmEl8zAy5WrvL7TUJ4nPmvy3jk4W4sdu8DyPAGP5EicSk2BEnJdMoEk8OxRnVg__G5v3G9KsQJiNt5Qxmlu5yQ9ddLv1B47rzM3YYlVytSzB4OaOfiFb71aJWVtFvgXsm4Db-vseF2DdEdKa0C4Jg_rrjDHfreuT1l8g_NPE_XKSlESQeaVei3PUKn2QF2niRysn3fC-gnZuSapqS0XADtr5YXo8ltWOlYBrJ5gGYRuUUjTg44DJjJdtQNArjYG3zwiMiqUCjWwP6r0znQI8-OcSq-F8WLC35Q6v4oxMv3CrDCPjriiS9EU4KHcvRMHB_gaTvQIT9d0ubE6_ZzDFzqG5b-ajOaEaYBCBK6RR1uRjbWherryaBVQH6fnMP4atEh0X1fWed3i8K1vUJD0-7VO_gdjHevQoO8KACjIRqDXS5zdo_J-sXxfylTzo7ogyyxRhQrho07eGX7UC9KlrDS2_e7aPMk5XCBxW_CbfM0iALog7dNTpeG9kJd4lm1VxyWVaP6Bq2zvSMez3VfYcF5J_4UjEKRiqr3BgJaTqkZjZ0q2FzYCR_-5oBLgZQs6Fa0DHY7HlvHXgfPW_4SqgcAdalCd77kLJuND3OhuIaZJUNTkH9WzVx9SOKixE4Jh61J3EijvIoz3nBJ8AHECDLWa3IF-z-rhIG27w3RHaFFmu4gQgSFyDQaPUfLOL7hzu9HgV_eY1vwHqrlXttVigZBSZCCIhdpC4JEOYYenrciBJquYy3g_SZSjuZiQb2mdFCDo0EbLJqlwkzaKNp2xIo70QUSdd20U1eMWNeCAmTGkSFkyFTjz0QRs6NxPXxvIegLcnCsnwO1qP9kfjgXPJCXgrU0UqBYJTPpshWjdrs5dYVv6ydZqfENMGZmqBmy5-tX5pMfCtzkKL2L0BjwkQxgfAQKLzkrqg-5EozZ5Fhja_RRoBVFgSTgq2GzYWngXLC-TegTchoeCjWOYcvjNeQfstN6F2WbpY0-vLMsBq_VcnHXlGOZrlt7ErcQx2QUa-OWW99v7yWvg-KarEdN5LWKoJ-yYYI7gSMWFwJzzVinNkEDxlj6VYjgrDCRwoOcFmG2iuMzsgiaUN0QBJ0pgwG-G4vzt8NPNAfPVh1zyTlSeH-ynKoVu-O7V15mxqclrFjcuLx6TNU-9pIbHCVzrxdkMwDbHwjmbk66vKaJkZI8MbeDKmIFmul8J4bP9Y8Nh2nlqJknp4vWf8PtyiXj0J1_943MJB1eJ802DeJqKu70iv_LXu5th43Py3xXd8jYY5y302tY5-XR53lnV__UESpcHTGC1B1B6Swj13Mj1pQLbyxRDqkhaT1ACuMV5lpvf2lBVixtOGsq5X3j2_zdaS7smFPafcuFMxi2nbh-wwAHNIHb7An2IbBwcVA-vjuF0Umi4HW8X5aNKtfWZVC6gS7R1KuZI0hlO-gmn4Yfcx_LhD8R5qv4P4xRXSDlUBLvSoRfqd0rV8o3--HehDeaSBsxPOXjLEVy2zCP_RHPRQNBDwP-JNdGg_TD35owB8yKTBqQuWBKvF_r22maurBXOfYIqMVgxocZRufm4sZhv0573K8VQ3t9s637EOCtK0h4xIjwkzMxOdjr2r9ER866pAh70_JDYUU-UV3keMpdp77EV7LYIbEzpZkj8Uod8vHUKDUOVxmDyzl_lqa4gLcFx0cx8wj88iEOhdcpeN1ysLuvBlRgIgZ3CDrj4fmDtXJ1lmU451VM1qgBX-mWgdN94HHGdZ7Hu_NrlYNy3XZWHIwdwDJ84M5pBlF0uIIAfy1UCgdj1_3zFFUilm7AoK94Ej7kAO7uuSsCQgKn9qLemMYlQl5Lea8Oug2X6J_s9laAhnkA8S9QUngtOIRCvsY_Jnn1RCiK5Gxtv8fpmWyJYzSaHx4dO6neWnjVSHvPQvyWn76qPYkImNsKZYcerr-TsCHwgDxRe7YLVe5wIAOSlOeY44c37V5TtNwMOkmsgdaE2ngMnedXynV6Z6fYD9tKfKtCdRWuxJj0IELKLpyjY0j1QWsyPblhBL5iMB3r3J5SDf8dxHbR1tRZwZej33QxiwgHC6y94n96qCeZJSIUMVgcHd-rWoy8jIhEUzSeaaLSWt_8nb-L2kBDmmakCiFzIBf1CiN1tOXigKAnZqst6BzmlO-RTCGn3EdIcUo5rzfl1uGR5mqK48vc5wTn7QUWt3ychE6--Ktk_8s1qDzQL98Ip0zIXRLNYbxNY-ps55QnLdgNM7oTbuUGbClVJw1KidrP_eVfLbyF9UsZsce1YKLPEnMRmcO5Ocm63rlHb2TY3APNJlFAWiRgULz7XoYN7iapd5U-QzwgSIJtUb3N53zT92tokfQFHEDiGa1i0EYMauCUYUhtP6CNaZvLkrqkaZiTTmzsBSD5AVoiEXi6NFiGD0_NDFgfWEeHx5UFm2XPcz515xZifEQpeM46lfCbu_mHTj5kajpgbwp1ywl1XU9htE3FyuSZgmLKOfppl40qwmy13YMa3zEaJF1JXyzLuUgKoGCMYqiU46Al4ukWtBAx6LMEjaYqnpWjo0IBi3FYYDOsoL3zYvhvyJSsqUMRT1VhPvmLkd07RUnVTDq3xj9aQBM7KVarvnPf"};
+      let DATA = null;
+      const PRESET_ONLINE_URL = '';
+
+      const STORE_STATE = 'life_compass_state_v1';
+      const STORE_KEY = 'life_compass_key_v1';
+      const STORE_THEME = 'life_compass_theme_v1';
+
+      let state = { activeStage: 's0', checks: {}, sliders: null };
+      let currentKey = '';
+      let simSeries = [];
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 3200);
+      }
+
+      // Theme init
+      try {
+        const savedTheme = localStorage.getItem(STORE_THEME);
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {}
+
+      document.getElementById('theme-btn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem(STORE_THEME, isDark ? 'dark' : 'light'); } catch (_) {}
+        drawAllCharts();
+      });
+
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORE_STATE);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              state.activeStage = p.activeStage || 's0';
+              state.checks = p.checks || {};
+              state.sliders = p.sliders || null;
+            }
+          }
+        } catch (_) {}
+      }
+
+      function saveLocalState() {
+        try { localStorage.setItem(STORE_STATE, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function extractKey(input) {
+        const s = String(input || '').trim();
+        const m = s.match(/key=([A-Za-z0-9_-]{30,60})/);
+        if (m) return m[1];
+        return s.replace(/^#/, '');
+      }
+
+      async function decryptSeed(keyStr) {
+        const bytes = (b64) => {
+          let s = b64.replace(/-/g, '+').replace(/_/g, '/');
+          while (s.length % 4) s += '=';
+          return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+        };
+        const ck = await crypto.subtle.importKey('raw', bytes(keyStr), { name: 'AES-GCM' }, false, ['decrypt']);
+        const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(COMPASS_SEED.iv) }, ck, bytes(COMPASS_SEED.data));
+        return JSON.parse(new TextDecoder().decode(dec));
+      }
+
+      function initApp() {
+        document.getElementById('lock-screen').classList.add('hidden');
+        document.getElementById('app-root').classList.remove('hidden');
+        if (ENCRYPTED_MODE) document.getElementById('lock-btn').classList.remove('hidden');
+
+        document.title = DATA.meta.title;
+        document.getElementById('doc-title').textContent = DATA.meta.title;
+        document.getElementById('doc-subtitle').textContent = DATA.meta.subtitle;
+        document.getElementById('kpi-niche').textContent = DATA.meta.nicheTitle;
+        document.getElementById('kpi-niche-sub').textContent = DATA.meta.nicheSub;
+        document.getElementById('kpi2-label').textContent = DATA.meta.kpi2Label || '年度预计净结余';
+        document.getElementById('kpi3-sub').textContent = DATA.meta.kpi3Sub || '';
+        document.getElementById('chart-sub').textContent = DATA.meta.chartSub || '';
+        document.getElementById('radar-l1').textContent = DATA.radar.nowLabel;
+        document.getElementById('radar-l2').textContent = DATA.radar.targetLabel;
+
+        const badgeClasses = ['pill-primary', 'pill-success', 'pill-warning'];
+        document.getElementById('badge-row').innerHTML = DATA.meta.badges
+          .map((b, i) => '<span class="pill ' + badgeClasses[i % badgeClasses.length] + '">' + b + '</span>')
+          .join('');
+
+        loadLocalState();
+
+        // Populate sliders
+        const d = state.sliders || DATA.defaults;
+        document.getElementById('inp-init').value = d.initCash;
+        document.getElementById('inp-intern-m').value = d.internMonths;
+        document.getElementById('inp-net').value = d.netPay;
+        document.getElementById('inp-living').value = d.living;
+        document.getElementById('inp-fun-rate').value = d.funRate;
+
+        renderStages();
+        renderChecklist();
+        renderHobbies();
+        renderRelationsAndRedBlack();
+        updateSimulation();
+        drawAllCharts();
+      }
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+          ['roadmap', 'wealth', 'hobbies', 'relations', 'redblack'].forEach(id => {
+            document.getElementById('panel-' + id).classList.toggle('hidden', id !== t);
+          });
+          drawAllCharts();
+        });
+      });
+
+      function renderStages() {
+        const wrap = document.getElementById('stage-buttons');
+        const detail = document.getElementById('stage-detail');
+        wrap.innerHTML = DATA.stages.map(s =>
+          '<button type="button" data-stage="' + s.id + '" class="stage-btn ' + (s.id === state.activeStage ? 'active' : '') + '">' +
+            '<div class="mono muted" style="font-size:11.5px;">' + s.badge + '</div>' +
+            '<div style="font-weight:750;font-size:13.5px;margin-top:2px;">' + s.title + '</div>' +
+          '</button>'
+        ).join('');
+
+        const cur = DATA.stages.find(s => s.id === state.activeStage) || DATA.stages[0];
+        detail.innerHTML =
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line);">' +
+            '<div><div class="mono muted" style="font-size:12px;">' + cur.badge + '</div><h3>' + cur.title + ' · ' + cur.sub + '</h3></div>' +
+            '<span class="pill pill-primary">' + cur.mentor + '</span>' +
+          '</div>' +
+          '<ul class="bullet-list">' +
+            cur.bullets.map(b => '<li><span style="color:var(--primary);font-weight:800;">▸</span><span>' + b + '</span></li>').join('') +
+          '</ul>';
+
+        wrap.querySelectorAll('[data-stage]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.activeStage = b.dataset.stage;
+            saveLocalState();
+            renderStages();
+          });
+        });
+      }
+
+      function renderChecklist() {
+        const wrap = document.getElementById('checklist-container');
+        const total = DATA.checklist.length;
+        const done = DATA.checklist.filter(i => state.checks[i.id]).length;
+        const pct = Math.round((done / total) * 100);
+        document.getElementById('kpi-check-text').textContent = done + ' / ' + total;
+        document.getElementById('kpi-check-pct').textContent = pct + '%';
+        document.getElementById('kpi-check-bar').style.width = pct + '%';
+
+        wrap.innerHTML = DATA.checklist.map(item => {
+          const c = !!state.checks[item.id];
+          return '<label class="subcard check-item ' + (c ? 'done' : '') + '">' +
+            '<input type="checkbox" data-cid="' + item.id + '" ' + (c ? 'checked' : '') + ' />' +
+            '<div style="font-size:12.5px;"><span class="pill ' + (c ? 'pill-success' : 'pill-primary') + '" style="margin-right:6px;">' + item.tag + '</span>' +
+            '<span class="check-text">' + item.text + '</span></div>' +
+          '</label>';
+        }).join('');
+
+        wrap.querySelectorAll('[data-cid]').forEach(el => {
+          el.addEventListener('change', () => {
+            state.checks[el.dataset.cid] = el.checked;
+            saveLocalState();
+            renderChecklist();
+          });
+        });
+      }
+
+      document.getElementById('reset-checks-btn').addEventListener('click', () => {
+        state.checks = {};
+        saveLocalState();
+        renderChecklist();
+        toast('勾选状态已重置');
+      });
+
+      const hobbyInput = document.getElementById('hobby-savings-input');
+      function renderHobbies() {
+        if (!DATA) return;
+        const val = Number(hobbyInput.value);
+        document.getElementById('hobby-savings-readout').textContent = '¥' + val.toLocaleString('zh-CN');
+        document.getElementById('hobby-cards').innerHTML = DATA.hobbies.map(h => {
+          const ok = val >= h.minSavings;
+          const diff = Math.max(0, h.minSavings - val);
+          return '<div class="subcard" style="border-color:' + (ok ? 'var(--primary)' : 'var(--line)') + ';display:grid;gap:8px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+              '<span class="mono muted" style="font-size:12px;">' + h.level + '</span>' +
+              '<span class="pill ' + (ok ? 'pill-success' : 'pill-warning') + '">' + (ok ? '✓ 当前存款可安心解锁' : '🔒 距解锁还差 ¥' + diff.toLocaleString('zh-CN')) + '</span>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">' +
+              '<h3>' + h.name + '</h3><span class="mono muted" style="font-size:12px;">' + h.cost + '</span>' +
+            '</div>' +
+            '<p class="muted" style="font-size:12.5px;"><strong>地理主场：</strong>' + h.where + '</p>' +
+            '<p style="font-size:12.5px;"><strong>高性价比策略：</strong>' + h.why + '</p>' +
+          '</div>';
+        }).join('');
+      }
+      hobbyInput.addEventListener('input', renderHobbies);
+
+      function renderRelationsAndRedBlack() {
+        document.getElementById('relations-grid').innerHTML = DATA.relations.map((card, idx) => {
+          const pClass = ['pill-primary', 'pill-warning', 'pill-success'][idx % 3];
+          return '<div class="card" style="display:grid;gap:10px;align-content:start;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+              '<span class="pill ' + pClass + '">' + card.badge + '</span>' +
+              '<span class="muted" style="font-size:12px;">' + card.note + '</span>' +
+            '</div>' +
+            '<h3>' + card.title + '</h3>' +
+            '<div style="display:grid;gap:9px;">' +
+              card.items.map(it => '<div class="subcard" style="font-size:12.5px;"><strong style="display:block;margin-bottom:3px;">' + it.h + '</strong><span>' + it.p + '</span></div>').join('') +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        document.getElementById('mentors-grid').innerHTML = DATA.mentors.map(m =>
+          '<div class="card" style="padding:14px 16px;">' +
+            '<div style="color:var(--primary);font-weight:750;font-size:13px;">' + m.name + '</div>' +
+            '<p class="muted" style="font-size:12.5px;margin-top:4px;">' + m.desc + '</p>' +
+          '</div>'
+        ).join('');
+
+        document.getElementById('redblack-body').innerHTML = DATA.redblack.map(r =>
+          '<tr><td style="font-weight:700;">' + r.dim + '</td><td>' + r.good + '</td><td class="muted">' + r.bad + '</td></tr>'
+        ).join('');
+      }
+
+      // Cashflow simulator
+      function updateSimulation() {
+        if (!DATA) return;
+        const initCash = Number(document.getElementById('inp-init').value);
+        const internMonths = Number(document.getElementById('inp-intern-m').value);
+        const netPay = Number(document.getElementById('inp-net').value);
+        const living = Number(document.getElementById('inp-living').value);
+        const funRate = Number(document.getElementById('inp-fun-rate').value);
+
+        state.sliders = { initCash, internMonths, netPay, living, funRate };
+        saveLocalState();
+
+        const funMonthly = Math.round(netPay * (funRate / 100));
+        const monthlySave = netPay - living - funMonthly;
+        const annualSave = monthlySave * 12;
+
+        document.getElementById('val-init').textContent = '¥' + initCash.toLocaleString('zh-CN');
+        document.getElementById('val-intern-m').textContent = internMonths + ' 个月';
+        document.getElementById('val-net').textContent = '¥' + netPay.toLocaleString('zh-CN') + ' / 月';
+        document.getElementById('val-living').textContent = '¥' + living.toLocaleString('zh-CN') + ' / 月';
+        document.getElementById('val-fun-rate').textContent = funRate + '% (¥' + funMonthly.toLocaleString('zh-CN') + '/月)';
+
+        document.getElementById('kpi-annual-save').textContent = '¥' + Math.max(0, annualSave).toLocaleString('zh-CN');
+        document.getElementById('kpi-fun-budget').textContent = '¥' + funMonthly.toLocaleString('zh-CN') + ' / 月';
+
+        const internPay = DATA.defaults.internPay || 3000;
+        const transitionCost = DATA.defaults.transitionCost || 3500;
+        let cash = initCash - 2000;
+        simSeries = [cash];
+        let minCash = cash;
+
+        for (let m = 1; m <= 36; m++) {
+          if (m <= Math.floor(internMonths)) {
+            cash += (internPay - living - 250);
+          } else if (m === Math.ceil(internMonths) && internMonths % 1 !== 0) {
+            cash += (0.5 * internPay + 0.5 * netPay - living - Math.round(funMonthly * 0.6));
+          } else {
+            cash += monthlySave;
+          }
+          if (m === 4) cash -= (transitionCost - 2000);
+          if (cash < minCash) minCash = cash;
+          simSeries.push(Math.round(cash));
+        }
+
+        document.getElementById('sim-min').textContent = '¥' + Math.round(minCash).toLocaleString('zh-CN');
+        document.getElementById('sim-18m').textContent = '¥' + simSeries[18].toLocaleString('zh-CN');
+        document.getElementById('sim-36m').textContent = '¥' + simSeries[36].toLocaleString('zh-CN');
+
+        const alertEl = document.getElementById('cashflow-alert');
+        if (minCash < 3000) {
+          alertEl.innerHTML = '<strong style="color:var(--error);">⚠️ 过渡期现金偏紧：</strong>前5个月最低现金水位仅 <strong>¥' + Math.round(minCash).toLocaleString('zh-CN') + '</strong>。建议离职前确保卡里留足 ¥8,000–¥10,000 缓冲。';
+        } else {
+          alertEl.innerHTML = '<strong style="color:var(--success);">✓ 现金流稳健：</strong>过渡期最低谷仍有 <strong>¥' + Math.round(minCash).toLocaleString('zh-CN') + '</strong> 缓冲；转正后每月留出 <strong>¥' + funMonthly + '</strong> 体验热爱，每月仍净存 <strong>¥' + monthlySave.toLocaleString('zh-CN') + '</strong>！';
+        }
+
+        drawWealthChart();
+      }
+
+      ['inp-init', 'inp-intern-m', 'inp-net', 'inp-living', 'inp-fun-rate'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateSimulation);
+      });
+
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function drawRadar() {
+        if (!DATA) return;
+        const canvas = document.getElementById('radar-canvas');
+        if (!canvas || canvas.offsetParent === null) return;
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const w = 330, h = 250;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const muted = cssVar('--muted');
+        const border = cssVar('--border');
+        const c1 = cssVar('--chart-1');
+        const c2 = cssVar('--chart-2');
+        const labels = DATA.radar.labels;
+        const N = labels.length;
+        const cx = w / 2, cy = h / 2 + 4, rMax = 80;
+
+        ctx.strokeStyle = border;
+        [0.33, 0.66, 1].forEach(lv => {
+          ctx.beginPath();
+          for (let i = 0; i < N; i++) {
+            const a = -Math.PI / 2 + (i * 2 * Math.PI) / N;
+            const x = cx + Math.cos(a) * rMax * lv, y = cy + Math.sin(a) * rMax * lv;
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.closePath(); ctx.stroke();
+        });
+
+        ctx.font = '12px sans-serif';
+        ctx.fillStyle = muted;
+        for (let i = 0; i < N; i++) {
+          const a = -Math.PI / 2 + (i * 2 * Math.PI) / N;
+          ctx.beginPath(); ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a) * rMax, cy + Math.sin(a) * rMax);
+          ctx.stroke();
+          const lx = cx + Math.cos(a) * (rMax + 18), ly = cy + Math.sin(a) * (rMax + 15);
+          ctx.textAlign = Math.abs(Math.cos(a)) < 0.2 ? 'center' : (Math.cos(a) > 0 ? 'left' : 'right');
+          ctx.textBaseline = 'middle';
+          ctx.fillText(labels[i], lx, ly);
+        }
+
+        const poly = (scores, color, alpha) => {
+          ctx.beginPath();
+          scores.forEach((s, i) => {
+            const a = -Math.PI / 2 + (i * 2 * Math.PI) / N;
+            const r = (s / 10) * rMax;
+            const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+          ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+          ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fill(); ctx.restore();
+        };
+        poly(DATA.radar.targetScores, c2, 0.16);
+        poly(DATA.radar.nowScores, c1, 0.25);
+      }
+
+      function drawWealthChart() {
+        if (!DATA || !simSeries.length) return;
+        const canvas = document.getElementById('wealth-canvas');
+        if (!canvas || canvas.offsetParent === null) return;
+        const ctx = canvas.getContext('2d');
+        const w = Math.max(280, Math.floor(canvas.parentElement.getBoundingClientRect().width));
+        const h = 250;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const muted = cssVar('--muted');
+        const border = cssVar('--border');
+        const primary = cssVar('--primary');
+        const warning = cssVar('--warning');
+        const success = cssVar('--success');
+
+        const padL = 54, padR = 16, padT = 18, padB = 30;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const maxV = Math.max(120000, ...simSeries) * 1.08;
+        const minV = Math.min(0, ...simSeries);
+        const span = maxV - minV || 1;
+        const xOf = i => padL + (i / 36) * pw;
+        const yOf = v => padT + ph - ((v - minV) / span) * ph;
+
+        ctx.font = '11.5px monospace';
+        const msLabels = DATA.meta.milestones || ['阶段线 1', '阶段线 2', '阶段线 3'];
+        [
+          { v: 20000, t: msLabels[0], c: border },
+          { v: 50000, t: msLabels[1], c: warning },
+          { v: 100000, t: msLabels[2], c: success }
+        ].forEach(m => {
+          if (m.v <= maxV) {
+            const y = yOf(m.v);
+            ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = m.c;
+            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+            ctx.fillStyle = m.c === border ? muted : m.c;
+            ctx.textAlign = 'left'; ctx.fillText(m.t, padL + 6, y - 4);
+            ctx.restore();
+          }
+        });
+
+        ctx.strokeStyle = border;
+        ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(w - padR, padT + ph); ctx.stroke();
+
+        ctx.fillStyle = muted; ctx.textAlign = 'right';
+        [0, 0.5, 1].forEach(t => {
+          const val = minV + t * span;
+          ctx.fillText('¥' + Math.round(val / 1000) + 'k', padL - 6, yOf(val) + 4);
+        });
+
+        ctx.textAlign = 'center';
+        [{ m: 0, t: '27.02' }, { m: 5, t: '27.07转正' }, { m: 12, t: '满1年' }, { m: 24, t: '满2年' }, { m: 36, t: '满3年' }].forEach(k => {
+          ctx.fillText(k.t, xOf(k.m), padT + ph + 19);
+        });
+
+        ctx.beginPath();
+        simSeries.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
+        ctx.strokeStyle = primary; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.lineTo(xOf(36), yOf(minV)); ctx.lineTo(xOf(0), yOf(minV)); ctx.closePath();
+        ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = primary; ctx.fill(); ctx.restore();
+      }
+
+      function drawAllCharts() {
+        drawRadar();
+        drawWealthChart();
+      }
+      window.addEventListener('resize', drawAllCharts);
+
+      // Copy mobile link
+      document.getElementById('copy-link-btn').addEventListener('click', async () => {
+        const link = ENCRYPTED_MODE
+          ? (location.href.split('#')[0] + (currentKey ? '#key=' + currentKey : ''))
+          : PRESET_ONLINE_URL;
+        try {
+          await navigator.clipboard.writeText(link);
+          toast('专属加密手机访问链接已复制！可发至微信文件传输助手收藏');
+        } catch (_) {
+          prompt('请复制下方专属加密访问链接：', link);
+        }
+      });
+
+      // Export / Import Backup
+      document.getElementById('export-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ format: 'life-compass-v1', exportedAt: new Date().toISOString(), state }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'life-compass-backup.json'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast('进度备份已导出');
+      });
+
+      document.getElementById('import-btn').addEventListener('click', () => document.getElementById('import-file').click());
+      document.getElementById('import-file').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; e.target.value = '';
+        if (!f) return;
+        try {
+          const j = JSON.parse(await f.text());
+          if (!j || j.format !== 'life-compass-v1' || !j.state) throw new Error('无效备份文件');
+          state = j.state;
+          saveLocalState();
+          initApp();
+          toast('备份已成功恢复！');
+        } catch (err) {
+          toast('导入失败：' + err.message);
+        }
+      });
+
+      document.getElementById('lock-btn').addEventListener('click', () => {
+        try { localStorage.removeItem(STORE_KEY); } catch (_) {}
+        history.replaceState(null, '', location.pathname);
+        location.reload();
+      });
+
+      // Boot sequence
+      async function boot() {
+        if (!ENCRYPTED_MODE) {
+          initApp();
+          return;
+        }
+        const hashKey = new URLSearchParams(location.hash.slice(1)).get('key');
+        let savedKey = '';
+        try { savedKey = localStorage.getItem(STORE_KEY) || ''; } catch (_) {}
+        const candidate = hashKey || savedKey;
+
+        if (candidate) {
+          try {
+            DATA = await decryptSeed(candidate);
+            currentKey = candidate;
+            try { localStorage.setItem(STORE_KEY, candidate); } catch (_) {}
+            initApp();
+            return;
+          } catch (_) {}
+        }
+
+        document.getElementById('lock-screen').classList.remove('hidden');
+        document.getElementById('unlock-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const errEl = document.getElementById('unlock-error');
+          errEl.classList.add('hidden');
+          const k = extractKey(document.getElementById('key-input').value);
+          try {
+            DATA = await decryptSeed(k);
+            currentKey = k;
+            try { localStorage.setItem(STORE_KEY, k); } catch (_) {}
+            location.hash = 'key=' + k;
+            initApp();
+            toast('解锁成功！已在此浏览器记住密钥');
+          } catch (_) {
+            errEl.textContent = '密钥无效或链接不完整，请检查后重试。';
+            errEl.classList.remove('hidden');
+          }
+        });
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
