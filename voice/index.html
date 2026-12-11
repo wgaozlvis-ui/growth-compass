@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>普通话与口播 · 每日 10 分钟跟练工作台</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+  :root {
+    --background: #f5f6f1; --card: #ffffff; --border: #dce2d8; --card-border: #e5eae2;
+    --foreground: #152b23; --muted-foreground: #5b6e64; --secondary: #e7ece4;
+    --primary: #194c3f; --primary-foreground: #f4f9f5;
+    --success: #1b7a4e; --warning: #b36b00; --error: #c03535;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: #0d1613; --card: #14211d; --border: #253932; --card-border: #1e3029;
+      --foreground: #e7f0ec; --muted-foreground: #93a89e; --secondary: #1e3029;
+      --primary: #48c78e; --primary-foreground: #082016;
+      --success: #48c78e; --warning: #f0b44c; --error: #f26d6d;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+</style>
+  <style>
+    .soft-primary { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+    .soft-success { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+    .soft-warning { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+    .soft-error { background: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error); }
+    .tab-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .step-active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+    }
+    @keyframes jawOpen {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(9px); }
+    }
+    @keyframes cheekLift {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes bellyExpand {
+      0%, 100% { transform: scaleX(1); }
+      40%, 60% { transform: scaleX(1.16); }
+    }
+    @keyframes airFlow {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .anim-jaw { animation: jawOpen 2.4s ease-in-out infinite; }
+    .anim-cheek { animation: cheekLift 2.4s ease-in-out infinite; }
+    .anim-belly { transform-origin: 90px 100px; animation: bellyExpand 4.2s ease-in-out infinite; }
+    .anim-air { stroke-dasharray: 6 6; animation: airFlow 1s linear infinite; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 md:p-6">
+  <div class="max-w-5xl mx-auto space-y-5">
+
+    <!-- Top Header & Live Stats -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold soft-primary">西南官话靶向正音</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold soft-success">内置动态动作图解 + 9支核验示范视频</span>
+          </div>
+          <h1 class="text-xl md:text-2xl font-bold tracking-tight">普通话与口播发声 · 每日 10 分钟跟练台</h1>
+          <p class="text-xs md:text-sm text-[var(--muted-foreground)]">
+            保留你干净温和的青年男中音底色，配合直观肌肉动态图与科班动作示范视频，每天 10 分钟重塑发音记忆。
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 KPI Metrics -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[var(--card-border)]">
+        <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+          <div class="text-xs text-[var(--muted-foreground)]">累计完成 10 分钟打卡</div>
+          <div class="text-base md:text-lg font-bold font-mono tabular-nums mt-1"><span id="stat-days">0</span> / 28 天</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">28 天重塑舌位肌肉记忆</div>
+        </div>
+        <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+          <div class="text-xs text-[var(--muted-foreground)]">慢吐 s—— 最稳气息纪录</div>
+          <div id="stat-breath" class="text-base md:text-lg font-bold font-mono tabular-nums mt-1" style="color: var(--primary);">未测验</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">达标线 ≥ 28 秒（告别清嗓）</div>
+        </div>
+        <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+          <div class="text-xs text-[var(--muted-foreground)]">今日视频高频错词过关</div>
+          <div id="stat-words" class="text-base md:text-lg font-bold font-mono tabular-nums mt-1" style="color: var(--success);">0 / 12 组</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">源自你 3 分钟视频逐秒抓取</div>
+        </div>
+        <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+          <div class="text-xs text-[var(--muted-foreground)]">开拍前 4 项镜头自检</div>
+          <div id="stat-cam" class="text-base md:text-lg font-bold font-mono tabular-nums mt-1">0 / 4 项</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">平视机位 + 提颧肌 15%</div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex flex-wrap gap-2 pt-1">
+        <button data-tab="trainer" class="tab-btn tab-active px-3 py-2 rounded-lg border border-[var(--border)] text-xs md:text-sm font-medium transition">
+          1. 10分钟跟练 & 动作图解
+        </button>
+        <button data-tab="phonetics" class="tab-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs md:text-sm font-medium transition">
+          2. 动态舌位 & 12组错词卡
+        </button>
+        <button data-tab="teleprompter" class="tab-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs md:text-sm font-medium transition">
+          3. 窄幅平视提词谱
+        </button>
+        <button data-tab="videos" class="tab-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs md:text-sm font-medium transition">
+          4. 🎬 动作视频参考库 (9支)
+        </button>
+        <button data-tab="diagnosis" class="tab-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs md:text-sm font-medium transition">
+          5. 诊断速查 & 28天打卡
+        </button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: 10-MINUTE GUIDED TRAINER WITH LIVE MOTION VISUAL & VIDEO REFS -->
+    <section id="panel-trainer" class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Timer Main Box -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span id="stage-tag" class="px-2.5 py-0.5 rounded-full text-xs font-semibold soft-primary">第 1 / 4 段 · 2分00秒</span>
+              <h2 id="stage-title" class="text-base md:text-lg font-bold mt-1.5">无声口部操：松后槽牙 + 双唇喷撮 + 弹硬腭</h2>
+            </div>
+            <div id="timer-display" class="text-3xl md:text-4xl font-bold font-mono tabular-nums shrink-0" style="color: var(--primary);">02:00</div>
+          </div>
+
+          <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+            <div id="timer-bar" class="h-full transition-all duration-300" style="width: 0%; background: var(--primary);"></div>
+          </div>
+
+          <!-- Stage Selector Pills -->
+          <div id="stage-pills" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+          <!-- Visual Motion Diagram + Steps -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3.5 rounded-xl border border-[var(--card-border)] bg-[var(--background)]">
+            <div id="stage-svg-box" class="sm:col-span-4 flex flex-col items-center justify-center p-2 rounded-lg border border-[var(--card-border)] bg-[var(--card)]"></div>
+            <div class="sm:col-span-8 space-y-2">
+              <div id="stage-guide" class="space-y-2 text-xs leading-relaxed"></div>
+              <div id="stage-videos" class="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--card-border)]"></div>
+            </div>
+          </div>
+
+          <!-- Timer Controls -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="btn-start-pause" type="button" class="px-4 py-2 rounded-lg font-semibold text-xs md:text-sm transition" style="background: var(--primary); color: var(--primary-foreground);">
+              ▶ 开始本段跟练
+            </button>
+            <button id="btn-next-stage" type="button" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium">
+              下一段 →
+            </button>
+            <button id="btn-reset-timer" type="button" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium">
+              重置时间
+            </button>
+            <button id="btn-checkin-today" type="button" class="ml-auto px-3.5 py-2 rounded-lg text-xs font-semibold soft-success">
+              ✓ 完成今日打卡
+            </button>
+          </div>
+        </div>
+
+        <!-- Side Box: Breath S-Hold Stopwatch -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold soft-warning">专治 00:34 干咳清嗓</span>
+              <a href="https://www.bilibili.com/video/BV16K411d733?p=13" target="_blank" rel="noopener noreferrer" class="text-xs font-medium underline" style="color: var(--primary);">🎬 看吐s示范视频 ↗</a>
+            </div>
+            <h2 class="text-base md:text-lg font-bold pt-0.5">横膈膜「慢吐 s——」稳气秒表</h2>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              闻花深吸气 3 秒沉入腰腹（双肩不动），点击按钮同时极均匀吐出细丝般 `s————`，断气或发抖时立刻点停止：
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-[var(--card-border)] bg-[var(--background)] text-center space-y-2">
+            <div class="text-xs text-[var(--muted-foreground)]">当前吐气持续时长</div>
+            <div id="breath-clock" class="text-3xl font-bold font-mono tabular-nums">00.0 秒</div>
+            <div id="breath-feedback" class="text-xs text-[var(--muted-foreground)]">新手通常 14–18 秒，达到 28 秒以上口播稳如泰山</div>
+          </div>
+
+          <div class="space-y-2">
+            <button id="btn-breath-toggle" type="button" class="w-full py-2.5 rounded-lg font-semibold text-xs md:text-sm transition" style="background: var(--primary); color: var(--primary-foreground);">
+              吸满气 → 点击开始计时吐 s——
+            </button>
+            <div class="text-xs text-[var(--muted-foreground)] text-center">
+              你的历史最高纪录：<strong id="best-breath-label" class="font-mono">0.0 秒</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE TONGUE SIMULATOR & PHONETIC CARDS -->
+    <section id="panel-phonetics" class="hidden space-y-4">
+      <!-- Interactive Tongue Cross-Section Visualizer -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+          <div>
+            <h2 class="text-base md:text-lg font-bold">口腔剖面动态舌位与气流模拟器（点选切换三大死穴动作）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">直观对比发音时「软腭开关、舌尖位置、舌根后缩」的物理差异，并配泽小水/甜辣酱硬核纠音视频</p>
+          </div>
+          <div id="tongue-mode-btns" class="flex flex-wrap gap-1.5 text-xs"></div>
+        </div>
+
+        <div id="tongue-visualizer" class="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 rounded-xl border border-[var(--card-border)] bg-[var(--background)] items-center"></div>
+      </div>
+
+      <!-- 12 Word Pairs -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base md:text-lg font-bold">从你原视频逐秒提取的 12 组必克字词（点击卡片标记今日过关）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">每组慢读 5 遍，严格对照上方舌位动作检验</p>
+          </div>
+          <button id="btn-reset-words" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs self-start sm:self-center">
+            重置今日词卡
+          </button>
+        </div>
+
+        <div id="word-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NARROW TELEPROMPTER & CAMERA CHECK -->
+    <section id="panel-teleprompter" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Pre-shoot 4 Checks + Camera Angle SVG -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold">开拍前 15 秒机位与姿态四检</h2>
+            <a href="https://www.bilibili.com/video/BV1xc411o7xw/" target="_blank" rel="noopener noreferrer" class="text-xs font-medium underline" style="color: var(--primary);">🎬 眼神表现力视频 ↗</a>
+          </div>
+
+          <!-- Camera Angle Comparison Diagram -->
+          <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] text-xs space-y-2">
+            <div class="font-semibold text-center">机位与提词窗几何对比示意图</div>
+            <svg viewBox="0 0 280 110" class="w-full h-24">
+              <!-- Wrong: Low angle -->
+              <rect x="8" y="8" width="122" height="94" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.2"/>
+              <text x="69" y="22" text-anchor="middle" font-size="10" fill="var(--error)" font-weight="bold">❌ 原片：低机位仰拍</text>
+              <circle cx="95" cy="48" r="13" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <rect x="24" y="68" width="10" height="22" rx="2" fill="var(--error)"/>
+              <line x1="34" y1="74" x2="84" y2="54" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <text x="68" y="94" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">显鼻孔 + 视线往下飘</text>
+
+              <!-- Right: Eye level -->
+              <rect x="148" y="8" width="124" height="94" rx="8" fill="none" stroke="var(--success)" stroke-opacity="0.6"/>
+              <text x="210" y="22" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="bold">✓ 标准：平视+词贴镜头</text>
+              <circle cx="240" cy="54" r="13" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <rect x="164" y="42" width="10" height="24" rx="2" fill="var(--success)"/>
+              <circle cx="174" cy="46" r="2.5" fill="var(--primary)"/>
+              <rect x="175" y="49" width="7" height="8" fill="var(--warning)"/>
+              <line x1="176" y1="48" x2="227" y2="52" stroke="var(--success)" stroke-width="1.8"/>
+              <text x="210" y="94" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.85">提词紧贴镜头下1cm=直视观众</text>
+            </svg>
+          </div>
+
+          <div id="cam-checks" class="space-y-2"></div>
+        </div>
+
+        <!-- Narrow Eye-Level Annotated Script -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold">第 4 段实战：你的原稿「播音停连重音谱」</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">窄栏防眼球扫动｜<span class="font-mono">/</span> 换气停顿 · <span class="font-mono">·</span> 逻辑微顿不换气 · <strong>高亮</strong> 抬高重读</p>
+            </div>
+            <a href="https://www.bilibili.com/video/BV1Uh411S7vQ/" target="_blank" rel="noopener noreferrer" class="text-xs font-medium underline" style="color: var(--primary);">🎬 停连重音示范课 ↗</a>
+          </div>
+
+          <div class="mx-auto max-w-xs p-4 rounded-xl border-2 border-[var(--primary)] bg-[var(--background)] space-y-3 text-sm md:text-base leading-loose">
+            <p>
+              <strong>你(nǐ)</strong>有没有过 · <span class="px-1 rounded soft-primary font-bold">这(zhè)种</span>感觉？<span class="text-xs text-[var(--muted-foreground)]">（↗微扬笑意）</span> /
+            </p>
+            <p>
+              刚<strong>刷(shuā)</strong>到 AI 写<strong>论(lùn)</strong>文、· AI 剪<strong>视(shì)频(pín)</strong>、· AI 做文案， /
+              就开<strong>始(shǐ)</strong>担心自己大学四年 · <strong>是(shì)</strong>不<strong>是(shì)</strong> <span class="px-1 rounded soft-primary font-bold">白读了</span>。 /
+            </p>
+            <p>
+              <strong>说实(shuō shí)</strong>话，· 这种焦<strong>虑(lǜ·捏鼻不麻)</strong> · 很<strong>正(zhèng·后鼻)常(cháng)</strong>。 /
+            </p>
+            <p>
+              AI <strong>擅(shàn)长(cháng)</strong>的 · 是<strong>生(shēng)成(chéng)</strong>初稿， /
+              它 <span class="px-1 rounded soft-warning font-bold">不擅长的</span> · 是<strong>理(lǐ)</strong>解人 · 和<strong>真(zhēn)实(shí)</strong>需求。 /
+            </p>
+            <p>
+              别排<strong>斥(chì·非cè!)</strong> AI，· 但也别<span class="px-1 rounded soft-primary font-bold">全盘依托</span> —— /
+              <strong>这(zhè)</strong>才是 · <strong>长(cháng)</strong>期<strong>属(shǔ)</strong>于<strong>你(nǐ)</strong>的 · <span class="px-1 rounded soft-success font-bold">安全感(gǎn)</span>。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VERIFIED VIDEO REFERENCE LIBRARY (9 VIDEOS) -->
+    <section id="panel-videos" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+        <div>
+          <h2 class="text-base md:text-lg font-bold">🎬 全套 9 支核验动作参考视频库（首日花 20 分钟看懂标准肌肉发力）</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            全部为经核验的 B 站直达教学视频。首日对照视频校准肌肉体感，之后每天用本工作台第 1 标签倒计时 10 分钟高效闭环。
+          </p>
+        </div>
+
+        <div id="video-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DIAGNOSIS SUMMARY & 28-DAY GRID -->
+    <section id="panel-diagnosis" class="hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
+          <h2 class="text-base font-bold">3 分钟原视频核心症结速查</h2>
+          <ul class="space-y-2 text-xs leading-relaxed">
+            <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <strong>1. 语音三大重灾区：</strong>「能 néng」全片发成 lén；「虑 lǜ」反向鼻化成 nǜ；85% 翘舌平化（这/是/生/真/实/持）；eng/ing 后鼻音舌根未后缩（生成/更新/执行/环境）。外加两处口误：01:35 排斥读成“排测”、02:40 安全感滑成“安全管”。
+            </li>
+            <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <strong>2. 气息与嗓音：</strong>00:34 干咳清嗓 + 多次换气口水吧唧音，源于上胸浅吸气干刮声带、宿舍压嗓后槽牙未松开。你的青年男中音底色很真诚干净，打开后口腔立挂胸腔共鸣即可质变。
+            </li>
+            <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <strong>3. 节奏与画面：</strong>追提词器换行造成语法破句（00:36/01:07/01:14）；手机低机位仰拍显鼻孔，眉弓与苹果肌冻结，停顿时习惯紧抿双唇。
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
+          <div>
+            <h2 class="text-base font-bold">28 天肌肉记忆重塑打卡墙</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">点击任意天格可手动补签或取消（W1正音 → W2稳气 → W3共鸣 → W4语势）</p>
+          </div>
+          <div id="streak-grid" class="grid grid-cols-7 gap-2 pt-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const STORE_KEY = 'jihai_voice_studio_v2';
+
+      const videoLibrary = [
+        {
+          stage: '第1段 · 口部操跟练',
+          title: '播音主持口部操标准带练版',
+          author: 'UP主：木子正音',
+          url: 'https://www.bilibili.com/video/BV1mm4y1y7mP/',
+          watch: '重点盯老师双唇聚拢喷唇的支点力度，改掉你停顿时紧抿嘴唇与嘴角无力的习惯。'
+        },
+        {
+          stage: '第1段 · 提打挺松拆解',
+          title: '口腔控制：提颧肌·打牙关·挺软腭 (P28)',
+          author: '播音配音基础系统课',
+          url: 'https://www.bilibili.com/video/BV1aN4y1T7tA?p=28',
+          watch: '用手摸耳垂前方下颌关节凹陷处，跟视频学会“半打哈欠”松开后槽牙。'
+        },
+        {
+          stage: '第2段 · 腹式呼吸与吐s',
+          title: '胸腹联合呼吸与慢吐 s—— 保持 (P13)',
+          author: '配音发声呼吸控制课',
+          url: 'https://www.bilibili.com/video/BV16K411d733?p=13',
+          watch: '观察闻花吸气时腰腹360°向外撑开、双肩纹丝不动的体态，解决句尾气虚。'
+        },
+        {
+          stage: '第2段 · 气泡音松喉',
+          title: '气泡音唤醒声带与开喉连接实操 (P46)',
+          author: '播音护嗓发声课',
+          url: 'https://www.bilibili.com/video/BV1md4y1h74A?p=46',
+          watch: '听标准颗粒状低沉气泡音，彻底消除你视频 00:34 处的挤嗓干咳清嗓。'
+        },
+        {
+          stage: '第2段 · 浑厚音色共鸣',
+          title: '胸腔共鸣：让声音磁性浑厚有质感',
+          author: 'UP主：Jason-老湿',
+          url: 'https://www.bilibili.com/video/BV11A411n7Ry/',
+          watch: '看手按锁骨下方胸骨找“嗯 m——”低频震动的支点，消除宿舍压嗓单薄感。'
+        },
+        {
+          stage: '第3段 · n/l 鼻边正音',
+          title: '【硬核普通话2】nl不分？10分钟解决！',
+          author: 'UP主：泽小水',
+          url: 'https://www.bilibili.com/video/BV1XE411n7C1/',
+          watch: '全网最透彻的软腭升降舌位图解！专治你的头号重灾区“能 néng → lén”与“虑 lǜ → nǜ”。'
+        },
+        {
+          stage: '第3段 · 平翘舌正音',
+          title: '平翘舌音超简单！纠正只需学会这些点',
+          author: 'UP主：甜辣酱Sweetchili',
+          url: 'https://www.bilibili.com/video/BV1zJ411C7s7/',
+          watch: '看舌尖从齿背向后卷退 5mm 贴近硬腭前坡的动作，治“这/是/生/真/实/排斥”。'
+        },
+        {
+          stage: '第3段 · 前后鼻音正音',
+          title: '【硬核普通话1】前后鼻音问题！10分钟解决',
+          author: 'UP主：泽小水',
+          url: 'https://www.bilibili.com/video/BV1e7411T7m2/',
+          watch: '看收尾瞬间“舌尖上顶齿龈(-n) vs 舌尖放平舌根后缩(-ng)”，治“生成/更新/执行”。'
+        },
+        {
+          stage: '第4段 · 镜头眼神表现力',
+          title: '眼睛不看镜头？表情不自然？4条口播干货',
+          author: 'UP主：说得AI',
+          url: 'https://www.bilibili.com/video/BV1xc411o7xw/',
+          watch: '看平视机位高度架设、提词器贴近镜头焦点，以及“看半句说半句”的自然眼神感。'
+        }
+      ];
+
+      const stageSvgs = [
+        // Stage 0: Jaw & Cheek lift animated SVG
+        `<svg viewBox="0 0 120 120" class="w-28 h-28">
+          <circle cx="60" cy="56" r="42" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="2"/>
+          <g class="anim-cheek">
+            <path d="M35 52 Q44 46 50 52" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M70 52 Q76 46 85 52" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="38" cy="60" r="5" fill="var(--warning)" fill-opacity="0.45"/>
+            <circle cx="82" cy="60" r="5" fill="var(--warning)" fill-opacity="0.45"/>
+          </g>
+          <path d="M44 74 Q60 70 76 74" fill="none" stroke="currentColor" stroke-width="2"/>
+          <g class="anim-jaw">
+            <path d="M44 76 Q60 92 76 76" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
+          </g>
+          <text x="60" y="113" text-anchor="middle" font-size="10" fill="currentColor">提颧肌↑ + 松后槽牙↓</text>
+        </svg>`,
+        // Stage 1: Diaphragm 360 expansion & chest resonance SVG
+        `<svg viewBox="0 0 120 120" class="w-28 h-28">
+          <path d="M42 26 L78 26 L82 58 L38 58 Z" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="2"/>
+          <circle cx="60" cy="42" r="9" fill="var(--primary)" fill-opacity="0.25" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="60" y="45" text-anchor="middle" font-size="8.5" fill="currentColor">胸震点</text>
+          <g class="anim-belly">
+            <ellipse cx="60" cy="80" rx="26" ry="16" fill="var(--success)" fill-opacity="0.22" stroke="var(--success)" stroke-width="2.2"/>
+          </g>
+          <line x1="60" y1="16" x2="60" y2="68" stroke="var(--primary)" stroke-width="2" class="anim-air"/>
+          <text x="60" y="113" text-anchor="middle" font-size="10" fill="currentColor">肩不动 · 腰腹撑开吐s</text>
+        </svg>`,
+        // Stage 2: Sagittal Tongue curl & velum SVG
+        `<svg viewBox="0 0 120 120" class="w-28 h-28">
+          <path d="M24 38 Q62 22 92 48 L92 88" fill="none" stroke="currentColor" stroke-opacity="0.4" stroke-width="2.2"/>
+          <rect x="24" y="38" width="6" height="11" rx="2" fill="currentColor" opacity="0.7"/>
+          <path d="M84 84 Q60 76 44 50" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="44" cy="48" r="4" fill="var(--warning)"/>
+          <path d="M30 28 L76 28" stroke="var(--success)" stroke-width="2" class="anim-air"/>
+          <text x="60" y="113" text-anchor="middle" font-size="10" fill="currentColor">捏鼻分n/l · 后卷5mm</text>
+        </svg>`,
+        // Stage 3: Eye-level camera & narrow top teleprompter SVG
+        `<svg viewBox="0 0 120 120" class="w-28 h-28">
+          <rect x="16" y="28" width="14" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="30" cy="35" r="3" fill="var(--primary)"/>
+          <rect x="31" y="40" width="8" height="11" rx="1" fill="var(--warning)"/>
+          <circle cx="92" cy="42" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+          <line x1="33" y1="37" x2="77" y2="40" stroke="var(--success)" stroke-width="2" class="anim-air"/>
+          <rect x="12" y="72" width="22" height="20" rx="2" fill="currentColor" opacity="0.2"/>
+          <text x="60" y="113" text-anchor="middle" font-size="10" fill="currentColor">垫高平视 · 词贴镜头1cm</text>
+        </svg>`
+      ];
+
+      const stages = [
+        {
+          id: 0,
+          short: '1. 口部操',
+          dur: 120,
+          tag: '第 1 / 4 段 · 2分00秒（无声洗漱镜前）',
+          title: '无声口部操：松开后槽牙 + 双唇喷撮 + 舌尖弹硬腭',
+          vids: [
+            { label: '🎬 口部操带练视频', url: 'https://www.bilibili.com/video/BV1mm4y1y7mP/' },
+            { label: '🎬 提颧肌打牙关拆解', url: 'https://www.bilibili.com/video/BV1aN4y1T7tA?p=28' }
+          ],
+          steps: [
+            '【0:00–0:40 半打哈欠开穹窿】闭唇做“忍住打哈欠”动作，感受后槽牙松开、软腭高抬，再张大口无声发 a——（竖放两指）× 8次。',
+            '【0:40–1:20 喷唇与撮展提颧肌】双唇居中紧闭爆破无声 p—p—p × 10次（治“匹配→匹bèi”）；撅嘴发 ü ↔ 提苹果肌发 i × 15次。',
+            '【1:20–2:00 舌尖后卷弹响】舌尖卷起退到上齿龈后方 5mm 硬腭小斜坡，用力弹响 da—da—da × 20次！'
+          ]
+        },
+        {
+          id: 1,
+          short: '2. 气息共鸣',
+          dur: 150,
+          tag: '第 2 / 4 段 · 2分30秒（先喝两口温水润口）',
+          title: '腹式联合呼吸 + 气泡音按摩 + 鼻哼鸣挂胸腔支点',
+          vids: [
+            { label: '🎬 吐s稳气教学', url: 'https://www.bilibili.com/video/BV16K411d733?p=13' },
+            { label: '🎬 气泡音松声带', url: 'https://www.bilibili.com/video/BV1md4y1h74A?p=46' },
+            { label: '🎬 胸腔共鸣找支点', url: 'https://www.bilibili.com/video/BV11A411n7Ry/' }
+          ],
+          steps: [
+            '【0:00–1:15 闻花吸气 + 慢吐 s——】手按肚脐，鼻深吸3秒撑开腰腹（双肩不动），均匀慢吐细丝 s———— 稳住 25秒+ × 3组。',
+            '【1:15–1:45 晨起气泡音松声带】喉部彻底放松，发出低沉颗粒感的“呃……”气泡音 30 秒，消除 00:34 式干咳清嗓。',
+            '【1:45–2:30 闭口哼鸣找胸震】松开后槽牙闭唇发中低音“嗯 m————”，手摸锁骨下方感受到微震——记住这个胸腔支点！'
+          ]
+        },
+        {
+          id: 2,
+          short: '3. 靶向刷词',
+          dur: 180,
+          tag: '第 3 / 4 段 · 3分00秒（物理定位正音）',
+          title: '黔渝三大死穴最小对比词（可切第2标签看动态舌位图）',
+          vids: [
+            { label: '🎬 泽小水 n/l 10分钟根治', url: 'https://www.bilibili.com/video/BV1XE411n7C1/' },
+            { label: '🎬 平翘舌舌位视频', url: 'https://www.bilibili.com/video/BV1zJ411C7s7/' },
+            { label: '🎬 泽小水前后鼻音', url: 'https://www.bilibili.com/video/BV1e7411T7m2/' }
+          ],
+          steps: [
+            '【第1分钟 · 捏鼻检验 n / l】捏鼻读「焦虑 lǜ、整理资料 lǐ liào、练习 liàn、来自 lái」（鼻子绝不发麻！）；松手冲鼻腔读「能力 néng、却不能 bù néng、内容 nèi」。',
+            '【第2分钟 · 舌尖后撤 5mm 平翘切换】自私(zì sī) ↔ 真实(zhēn shí) ｜ 猜测(cāi cè) ↔ 排斥(pái chì) ｜ 乱(luàn) ↔ 软件(ruǎn jiàn)。',
+            '【第3分钟 · 舌尖离龈挂后鼻音】深沉(shēn chén) ↔ 生成(shēng chéng) ｜ 真心(zhēn xīn) ↔ 真正执行(zhēn zhèng zhí xíng) ｜ 更新(gēng xīn)。'
+          ]
+        },
+        {
+          id: 3,
+          short: '4. 镜头实战',
+          dur: 150,
+          tag: '第 4 / 4 段 · 2分30秒（平视机位录30秒回放）',
+          title: '平视镜头 + 提颧肌 15% + 按停连重音谱录 30 秒复盘',
+          vids: [
+            { label: '🎬 口播眼神与机位干货', url: 'https://www.bilibili.com/video/BV1xc411o7xw/' },
+            { label: '🎬 重音停连语势课', url: 'https://www.bilibili.com/video/BV1Uh411S7vQ/' }
+          ],
+          steps: [
+            '【摆机位】把手机垫高到前置镜头与双眼完全齐平，提词窄窗紧贴镜头正下方 1cm。',
+            '【挂状态】吸气沉腹、苹果肌微提 15%，想象对面坐着一位学弟在听你面对面真诚分享。',
+            '【录与听】切到「3. 窄幅平视提词谱」录35秒，回听核对：①能/虑/排斥读准没？②“却不能”后面有没有破句？③停顿时有没有紧抿嘴唇？'
+          ]
+        }
+      ];
+
+      const tongueModes = [
+        {
+          id: 'nl',
+          btn: '① 鼻音 n vs 边音 l（能 vs 虑）',
+          videoTitle: '🎬 看泽小水《nl不分10分钟解决》舌位视频 ↗',
+          videoUrl: 'https://www.bilibili.com/video/BV1XE411n7C1/',
+          leftTitle: '鼻音 n（能 néng · 内 nèi · 你 nǐ）',
+          leftDesc: '舌尖整个封死上齿龈，软腭下垂开门，气流 100% 从鼻孔冲出（摸鼻翼剧烈震动）。',
+          rightTitle: '边音 l（虑 lǜ · 练 liàn · 来 lái）',
+          rightDesc: '软腭上抬堵死鼻腔通道！只用舌尖轻点齿龈，气流从舌头两侧滑出（捏住鼻子照样清晰发音！）。',
+          svgLeft: `<svg viewBox="0 0 160 110" class="w-full h-28">
+            <path d="M25 48 Q75 26 122 50 L126 68" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="2.5"/>
+            <text x="80" y="18" text-anchor="middle" font-size="10.5" fill="var(--primary)" font-weight="bold">软腭下垂 → 气流全走鼻腔</text>
+            <path d="M115 36 C88 26 52 26 24 34" fill="none" stroke="var(--primary)" stroke-width="2.5" class="anim-air"/>
+            <path d="M122 92 Q85 84 42 50" fill="none" stroke="var(--warning)" stroke-width="5" stroke-linecap="round"/>
+            <text x="80" y="104" text-anchor="middle" font-size="10" fill="currentColor">舌尖封死齿龈 · 口腔零出气</text>
+          </svg>`,
+          svgRight: `<svg viewBox="0 0 160 110" class="w-full h-28">
+            <path d="M25 48 Q75 26 118 36" fill="none" stroke="var(--success)" stroke-width="3"/>
+            <text x="80" y="18" text-anchor="middle" font-size="10.5" fill="var(--success)" font-weight="bold">软腭抬起封鼻 → 捏鼻不麻</text>
+            <path d="M122 92 Q85 88 44 52" fill="none" stroke="var(--warning)" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M108 72 C82 68 52 68 20 68" fill="none" stroke="var(--success)" stroke-width="2.5" class="anim-air"/>
+            <text x="80" y="104" text-anchor="middle" font-size="10" fill="currentColor">舌尖轻点 · 舌两侧顺畅出气</text>
+          </svg>`
+        },
+        {
+          id: 'zzh',
+          btn: '② 平舌 z/c/s vs 翘舌 zh/ch/sh/r',
+          videoTitle: '🎬 看甜辣酱《平翘舌舌位纠正》示范视频 ↗',
+          videoUrl: 'https://www.bilibili.com/video/BV1zJ411C7s7/',
+          leftTitle: '平舌 z/c/s（自私 · 猜测 · 搜集）',
+          leftDesc: '舌身平伸向前，舌尖轻轻抵住或贴近上齿背/下齿背，绝对不卷舌。',
+          rightTitle: '翘舌 zh/ch/sh/r（真实 · 排斥 · 软件）',
+          rightDesc: '舌尖向上卷起、向后撤退约 5 毫米，对准上牙床后面的硬腭前斜坡（发 r 时悬空摩擦不碰死）。',
+          svgLeft: `<svg viewBox="0 0 160 110" class="w-full h-28">
+            <path d="M28 45 Q75 24 124 52" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="2.5"/>
+            <rect x="25" y="45" width="6" height="13" rx="2" fill="currentColor" opacity="0.7"/>
+            <path d="M122 88 Q75 74 33 55" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="33" cy="55" r="4" fill="var(--warning)"/>
+            <text x="80" y="104" text-anchor="middle" font-size="10" fill="currentColor">舌面平伸 → 抵住牙齿背面</text>
+          </svg>`,
+          svgRight: `<svg viewBox="0 0 160 110" class="w-full h-28">
+            <path d="M28 45 Q75 24 124 52" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="2.5"/>
+            <rect x="25" y="45" width="6" height="13" rx="2" fill="currentColor" opacity="0.7"/>
+            <path d="M122 88 Q82 82 56 41" fill="none" stroke="var(--success)" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="56" cy="40" r="4.5" fill="var(--warning)"/>
+            <text x="80" y="104" text-anchor="middle" font-size="10" fill="currentColor">向后卷退 5mm → 顶硬腭小斜坡</text>
+          </svg>`
+        },
+        {
+          id: 'nng',
+          btn: '③ 前鼻音 -n vs 后鼻音 -ng',
+          videoTitle: '🎬 看泽小水《前后鼻音10分钟解决》视频 ↗',
+          videoUrl: 'https://www.bilibili.com/video/BV1e7411T7m2/',
+          leftTitle: '前鼻音 -n（深沉 · 真心 · 更新的“新”）',
+          leftDesc: '收音结束那一刻，舌尖必须向上抬起，死死抵住上齿龈，口腔前部收窄。',
+          rightTitle: '后鼻音 -ng（生成 · 执行 · 更新的“更”）',
+          rightDesc: '收音时舌尖必须放平留在下齿背（严禁上抬！），后槽牙微松，靠舌根往软腭方向后缩归韵！',
+          svgLeft: `<svg viewBox="0 0 160 110" class="w-full h-28">
+            <path d="M28 45 Q75 24 124 52" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="2.5"/>
+            <path d="M120 86 Q80 78 42 46" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="42" cy="46" r="4.5" fill="var(--warning)"/>
+            <text x="80" y="104" text-anchor="middle" font-size="10" fill="currentColor">收尾：舌尖向上顶死上齿龈</text>
+          </svg>`,
+          svgRight: `<svg viewBox="0 0 160 110" class="w-full h-28">
+            <path d="M28 45 Q75 24 124 52" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="2.5"/>
+            <path d="M36 78 Q88 82 114 52" fill="none" stroke="var(--success)" stroke-width="5.5" stroke-linecap="round"/>
+            <circle cx="114" cy="52" r="5" fill="var(--warning)"/>
+            <text x="80" y="104" text-anchor="middle" font-size="10" fill="currentColor">收尾：舌尖朝下 · 舌根向后隆起</text>
+          </svg>`
+        }
+      ];
+
+      const wordPairs = [
+        { id: 'w1', cat: 'n / l 头号重灾', ts: '00:19 / 01:01 等10+次', err: '误发 lén lì / bù lén', std: '能力 (néng lì) · 却不能 (bù néng)', tip: '舌尖封死整个上齿龈，逼气流100%冲出鼻腔，手摸鼻翼必震；收尾舌根后缩成 -ng！' },
+        { id: 'w2', cat: 'n / l 反向鼻化', ts: '00:12 / 00:34 / 02:26', err: '误发 jiāo nǜ', std: '焦虑 (jiāo lǜ)', tip: '捏住鼻孔读 lǜ！鼻子绝对不能震动发麻，双唇聚拢撮圆成小圆孔。' },
+        { id: 'w3', cat: 'n / l 连读串音', ts: '01:03 / 01:53 / 02:41', err: '误发 lèi容 / niàn扎实 / nái自', std: '内容 (nèi) · 练 (liàn) · 来自 (lái)', tip: '“内”走鼻腔；“练、来”捏鼻通畅、舌尖轻弹齿龈两侧透风。' },
+        { id: 'w4', cat: '字音误读必改', ts: '01:35', err: '误读成 排测 (pái cè)', std: '别排斥 (pái chì) AI', tip: '“斥”是翘舌四声 chì，绝不是平舌 cè！舌尖卷起退后5毫米重砸下去。' },
+        { id: 'w5', cat: '嘴瓢与送气弱化', ts: '01:10 / 02:40', err: '误发 匹bèi / 安全guǎn', std: '匹配 (pǐ pèi) · 安全感 (gǎn)', tip: '“配”双唇憋气用力喷出送气音 p；“感”直接张口发 gǎn，别受前面全(quán)影响多带 u。' },
+        { id: 'w6', cat: 'r → l 西南滑动', ts: '00:24', err: '误发 luǎn jiàn', std: '软件 (ruǎn jiàn)', tip: '发 r 时舌尖悬空卷向硬腭，绝不能碰到上齿龈（一碰就变成 l 了）！' },
+        { id: 'w7', cat: '翘舌平化高频 1', ts: '00:02 / 00:11 / 00:48', err: '误发 zè种 / suō sí话 / zēn sí', std: '这种 (zhè) · 说实话 (shuō shí) · 真实 (zhēn shí)', tip: '这组词决定口播第一印象：舌尖全程保持微卷悬在硬腭前坡。' },
+        { id: 'w8', cat: '翘舌平化高频 2', ts: '00:41 / 02:06 / 02:55', err: '误发 sàn cáng / sí jiàn / sǒu zù', std: '擅长 (shàn cháng) · 实践 (shí) · 守住 (shǒu zhù)', tip: '对比练“自私 zì sī → 真实 zhēn shí”，感受舌尖前后 5 毫米的物理落差。' },
+        { id: 'w9', cat: '翘舌平化高频 3', ts: '01:26 / 02:09 / 02:19', err: '误发 cí续 / 短sì频 / sōu藏', std: '持续 (chí) · 短视频 (shì) · 收藏 (shōu)', tip: '“收藏”是前翘(shōu)后平(cáng)，慢速切换舌尖位置练 5 遍！' },
+        { id: 'w10', cat: '后鼻音丢舌根 1', ts: '00:41 / 01:11 / 01:45', err: '误发 sēn cén', std: '生成 (shēng chéng) · 大学生 (shēng)', tip: '发完元音后舌尖严禁往上抬！下巴微落、舌根往喉咙方向轻轻后缩哼出共鸣。' },
+        { id: 'w11', cat: '后鼻音丢舌根 2', ts: '00:22 / 00:12 / 02:44', err: '误发 gēn新 / 很zèn常 / cén长', std: '更新 (gēng xīn) · 正常 (zhèng) · 成长 (chéng)', tip: '“更新”是绝佳试金石：第一字舌尖平躺后缩(gēng)，第二字舌尖顶死上齿龈(xīn)！' },
+        { id: 'w12', cat: 'ing → in 前化', ts: '00:16 / 00:24 / 00:44 / 00:51', err: '误发 环jìn / pín台 / 执xín / 场jǐn', std: '环境 (jìng) · 平台 (píng) · 执行 (xíng) · 场景 (jǐng)', tip: '发 ing 时嘴角微提，舌尖抵住下齿背不动，让声音从软腭后鼻腔立起来。' }
+      ];
+
+      const camList = [
+        { id: 'cam1', text: '手机已垫高至镜头与双眼完全水平（消灭鼻孔仰拍角，头顶仅留一拳）' },
+        { id: 'cam2', text: '提词悬浮窗已缩窄至每行 7–8 字，并紧贴前置镜头正下方 1 厘米' },
+        { id: 'cam3', text: '已喝两口温水润口（防吧唧口水音），肩膀放松下沉，腰腹自然呼吸' },
+        { id: 'cam4', text: '苹果肌（颧肌）已微提 15%，停顿时自然微张唇吸气，不再紧抿嘴唇' }
+      ];
+
+      let state = { bestBreath: 0, wordsDone: {}, camDone: {}, daysDone: {} };
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) Object.assign(state, JSON.parse(raw));
+      } catch (_) {}
+
+      function save() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+        updateKPIs();
+      }
+
+      function updateKPIs() {
+        const dCount = Object.values(state.daysDone).filter(Boolean).length;
+        const wCount = wordPairs.filter(w => state.wordsDone[w.id]).length;
+        const cCount = camList.filter(c => state.camDone[c.id]).length;
+        document.getElementById('stat-days').textContent = dCount;
+        document.getElementById('stat-breath').textContent = state.bestBreath > 0 ? state.bestBreath.toFixed(1) + ' 秒' : '未测验';
+        document.getElementById('best-breath-label').textContent = state.bestBreath.toFixed(1) + ' 秒';
+        document.getElementById('stat-words').textContent = wCount + ' / ' + wordPairs.length + ' 组';
+        document.getElementById('stat-cam').textContent = cCount + ' / ' + camList.length + ' 项';
+      }
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const act = b.dataset.tab === t;
+            b.classList.toggle('tab-active', act);
+            b.classList.toggle('bg-[var(--background)]', !act);
+          });
+          ['trainer', 'phonetics', 'teleprompter', 'videos', 'diagnosis'].forEach(id => {
+            document.getElementById('panel-' + id).classList.toggle('hidden', id !== t);
+          });
+        });
+      });
+
+      // 10-Min Guided Timer
+      let curStageIdx = 0;
+      let remainSec = stages[0].dur;
+      let timerId = null;
+
+      function fmtTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return m + ':' + s;
+      }
+
+      function beep() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = 660;
+          gain.gain.value = 0.08;
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 180);
+        } catch (_) {}
+      }
+
+      function renderStage() {
+        const st = stages[curStageIdx];
+        document.getElementById('stage-tag').textContent = st.tag;
+        document.getElementById('stage-title').textContent = st.title;
+        document.getElementById('timer-display').textContent = fmtTime(remainSec);
+        const pct = Math.min(100, Math.round(((st.dur - remainSec) / st.dur) * 100));
+        document.getElementById('timer-bar').style.width = pct + '%';
+
+        document.getElementById('stage-pills').innerHTML = stages.map((s, idx) => `
+          <button type="button" data-st="${idx}" class="p-2 rounded-lg border text-left text-xs transition ${
+            idx === curStageIdx ? 'step-active font-bold' : 'border-[var(--card-border)] bg-[var(--background)]'
+          }">
+            <div>${s.short}</div>
+            <div class="font-mono text-[var(--muted-foreground)]">${fmtTime(s.dur)}</div>
+          </button>
+        `).join('');
+
+        document.getElementById('stage-pills').querySelectorAll('[data-st]').forEach(b => {
+          b.addEventListener('click', () => {
+            stopTimer();
+            curStageIdx = Number(b.dataset.st);
+            remainSec = stages[curStageIdx].dur;
+            renderStage();
+          });
+        });
+
+        document.getElementById('stage-svg-box').innerHTML = stageSvgs[curStageIdx];
+        document.getElementById('stage-guide').innerHTML = st.steps
+          .map(x => `<div class="flex items-start gap-1.5"><span style="color: var(--primary);" class="font-bold">▸</span><span>${x}</span></div>`)
+          .join('');
+        document.getElementById('stage-videos').innerHTML = st.vids
+          .map(v => `<a href="${v.url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md text-xs font-semibold soft-primary hover:opacity-90">${v.label} ↗</a>`)
+          .join('');
+      }
+
+      function stopTimer() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        document.getElementById('btn-start-pause').textContent = '▶ 开始本段跟练';
+      }
+
+      document.getElementById('btn-start-pause').addEventListener('click', () => {
+        if (timerId) { stopTimer(); return; }
+        document.getElementById('btn-start-pause').textContent = '⏸ 暂停计时';
+        timerId = setInterval(() => {
+          if (remainSec > 0) {
+            remainSec--;
+            renderStage();
+          } else {
+            beep();
+            stopTimer();
+            if (curStageIdx < stages.length - 1) {
+              curStageIdx++;
+              remainSec = stages[curStageIdx].dur;
+              renderStage();
+            }
+          }
+        }, 1000);
+      });
+
+      document.getElementById('btn-next-stage').addEventListener('click', () => {
+        stopTimer();
+        curStageIdx = (curStageIdx + 1) % stages.length;
+        remainSec = stages[curStageIdx].dur;
+        renderStage();
+      });
+
+      document.getElementById('btn-reset-timer').addEventListener('click', () => {
+        stopTimer();
+        remainSec = stages[curStageIdx].dur;
+        renderStage();
+      });
+
+      document.getElementById('btn-checkin-today').addEventListener('click', () => {
+        for (let d = 1; d <= 28; d++) {
+          if (!state.daysDone[d]) { state.daysDone[d] = true; break; }
+        }
+        save();
+        renderStreak();
+        const btn = document.getElementById('btn-checkin-today');
+        btn.textContent = '🎉 已计入打卡墙！';
+        setTimeout(() => { btn.textContent = '✓ 完成今日打卡'; }, 2400);
+      });
+
+      // Breath Stopwatch
+      let breathStart = 0;
+      let breathTimer = null;
+      const breathBtn = document.getElementById('btn-breath-toggle');
+      breathBtn.addEventListener('click', () => {
+        if (!breathTimer) {
+          breathStart = performance.now();
+          breathBtn.textContent = '⏹ 断气了，点击停止记录成绩';
+          breathTimer = setInterval(() => {
+            const elapsed = (performance.now() - breathStart) / 1000;
+            document.getElementById('breath-clock').textContent = elapsed.toFixed(1) + ' 秒';
+          }, 100);
+        } else {
+          clearInterval(breathTimer);
+          breathTimer = null;
+          const finalSec = (performance.now() - breathStart) / 1000;
+          document.getElementById('breath-clock').textContent = finalSec.toFixed(1) + ' 秒';
+          breathBtn.textContent = '吸满气 → 再次测试慢吐 s——';
+          if (finalSec > state.bestBreath) {
+            state.bestBreath = Math.round(finalSec * 10) / 10;
+            save();
+          }
+          const fb = document.getElementById('breath-feedback');
+          if (finalSec < 18) fb.textContent = '横膈膜还没完全稳住，注意吸气沉到肚脐四周，吐气像极细的蚕丝！';
+          else if (finalSec < 28) fb.textContent = '很不错！已越过及格线，再稳几天就能彻底消除长句尾音发虚！';
+          else fb.textContent = '专业级稳气控制！带着这个腰腹支点去录口播，气息稳如磐石！';
+        }
+      });
+
+      // Tongue Mode Simulator
+      let curTongueMode = 'nl';
+      function renderTongueSim() {
+        const btnBox = document.getElementById('tongue-mode-btns');
+        btnBox.innerHTML = tongueModes.map(m => `
+          <button type="button" data-tm="${m.id}" class="px-3 py-1.5 rounded-lg border transition ${
+            m.id === curTongueMode ? 'step-active font-bold' : 'border-[var(--border)] bg-[var(--background)]'
+          }">${m.btn}</button>
+        `).join('');
+
+        btnBox.querySelectorAll('[data-tm]').forEach(b => {
+          b.addEventListener('click', () => {
+            curTongueMode = b.dataset.tm;
+            renderTongueSim();
+          });
+        });
+
+        const cur = tongueModes.find(m => m.id === curTongueMode) || tongueModes[0];
+        document.getElementById('tongue-visualizer').innerHTML = `
+          <div class="md:col-span-6 p-3 rounded-xl border border-[var(--card-border)] bg-[var(--card)] space-y-1.5">
+            <div class="text-xs font-bold" style="color: var(--primary);">${cur.leftTitle}</div>
+            ${cur.svgLeft}
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${cur.leftDesc}</p>
+          </div>
+          <div class="md:col-span-6 p-3 rounded-xl border border-[var(--card-border)] bg-[var(--card)] space-y-1.5">
+            <div class="text-xs font-bold" style="color: var(--success);">${cur.rightTitle}</div>
+            ${cur.svgRight}
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${cur.rightDesc}</p>
+          </div>
+          <div class="md:col-span-12 flex justify-end">
+            <a href="${cur.videoUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-semibold soft-primary hover:opacity-90">${cur.videoTitle}</a>
+          </div>
+        `;
+      }
+
+      // Render Phonetic Cards
+      function renderWords() {
+        const wrap = document.getElementById('word-cards');
+        wrap.innerHTML = wordPairs.map(w => {
+          const done = !!state.wordsDone[w.id];
+          return `<div data-wid="${w.id}" class="p-3.5 rounded-xl border cursor-pointer transition space-y-1.5 ${
+            done ? 'border-[var(--success)] opacity-75' : 'border-[var(--card-border)]'
+          } bg-[var(--background)]">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="px-2 py-0.5 rounded font-semibold ${done ? 'soft-success' : 'soft-primary'}">${w.cat}</span>
+              <span class="font-mono text-[var(--muted-foreground)]">原片 ${w.ts}</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 pt-0.5">
+              <strong class="text-sm md:text-base">${w.std}</strong>
+              <span class="text-xs soft-error px-1.5 py-0.5 rounded">${w.err}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${w.tip}</p>
+            <div class="text-xs font-semibold pt-0.5" style="color: ${done ? 'var(--success)' : 'var(--primary)'};">
+              ${done ? '✓ 今日已读准 5 遍过关' : '点击标记今日已练准 5 遍 →'}
+            </div>
+          </div>`;
+        }).join('');
+
+        wrap.querySelectorAll('[data-wid]').forEach(card => {
+          card.addEventListener('click', () => {
+            const id = card.dataset.wid;
+            state.wordsDone[id] = !state.wordsDone[id];
+            save();
+            renderWords();
+          });
+        });
+      }
+
+      document.getElementById('btn-reset-words').addEventListener('click', () => {
+        state.wordsDone = {};
+        save();
+        renderWords();
+      });
+
+      // Render Video Library
+      function renderVideoLibrary() {
+        document.getElementById('video-library-grid').innerHTML = videoLibrary.map(v => `
+          <div class="p-3.5 rounded-xl border border-[var(--card-border)] bg-[var(--background)] flex flex-col justify-between space-y-2.5">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded text-xs font-semibold soft-primary">${v.stage}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">${v.author}</span>
+              </div>
+              <h3 class="text-sm font-bold pt-1">${v.title}</h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${v.watch}</p>
+            </div>
+            <a href="${v.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center py-2 px-3 rounded-lg text-xs font-semibold transition hover:opacity-90" style="background: var(--primary); color: var(--primary-foreground);">
+              🎬 打开 B 站观看动作示范 ↗
+            </a>
+          </div>
+        `).join('');
+      }
+
+      // Render Camera Checklist
+      function renderCam() {
+        const wrap = document.getElementById('cam-checks');
+        wrap.innerHTML = camList.map(c => {
+          const ok = !!state.camDone[c.id];
+          return `<label class="flex items-start gap-2.5 p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] cursor-pointer text-xs leading-relaxed">
+            <input type="checkbox" data-cam="${c.id}" ${ok ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[var(--primary)] shrink-0" />
+            <span class="${ok ? 'line-through text-[var(--muted-foreground)]' : ''}">${c.text}</span>
+          </label>`;
+        }).join('');
+
+        wrap.querySelectorAll('[data-cam]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            state.camDone[inp.dataset.cam] = inp.checked;
+            save();
+            renderCam();
+          });
+        });
+      }
+
+      // Render 28-Day Streak
+      function renderStreak() {
+        const wrap = document.getElementById('streak-grid');
+        wrap.innerHTML = Array.from({ length: 28 }, (_, i) => {
+          const d = i + 1;
+          const done = !!state.daysDone[d];
+          return `<button type="button" data-day="${d}" class="py-2 rounded-lg border text-xs font-mono font-semibold transition ${
+            done ? 'soft-success border-[var(--success)]' : 'border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)]'
+          }">D${d}${done ? '✓' : ''}</button>`;
+        }).join('');
+
+        wrap.querySelectorAll('[data-day]').forEach(b => {
+          b.addEventListener('click', () => {
+            const d = b.dataset.day;
+            state.daysDone[d] = !state.daysDone[d];
+            save();
+            renderStreak();
+          });
+        });
+      }
+
+      renderStage();
+      renderTongueSim();
+      renderWords();
+      renderVideoLibrary();
+      renderCam();
+      renderStreak();
+      updateKPIs();
+    })();
+  </script>
+</body>
+</html>
